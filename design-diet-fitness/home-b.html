@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>今日 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .mp-page { padding-left: 20px; padding-right: 20px; }
+  .hb-greet { margin: 2px 0 18px; }
+  .hb-greet h1 { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -.02em; line-height: 1.3; text-wrap: balance; }
+  .hb-greet p { margin-top: 6px; font-size: var(--text-sm); color: var(--color-muted); }
+
+  .hb-energy { display: flex; align-items: center; gap: 16px; padding: 18px 18px 18px 20px; }
+  .hb-energy-main { flex: 1; min-width: 0; }
+  .hb-lbl { font-size: var(--text-sm); color: var(--color-muted); }
+  .hb-big { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+  .hb-big strong { font-size: var(--text-3xl); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+  .hb-big span { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+  .hb-track { margin-top: 14px; }
+  .hb-note { display: flex; justify-content: space-between; margin-top: 7px; font-size: var(--text-xs); color: var(--color-muted); }
+  .hb-note b { color: var(--color-text); font-weight: 500; }
+
+  .hb-ring { position: relative; width: 92px; height: 92px; flex: none; }
+  .hb-ring svg { display: block; width: 92px; height: 92px; }
+  .hb-ring .hb-pct { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .hb-ring b { font-size: var(--text-lg); font-weight: 600; letter-spacing: -.02em; }
+  .hb-ring small { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .hb-macro { margin-top: 12px; }
+
+  .hb-sess { display: block; text-decoration: none; color: inherit; }
+  .hb-sess-top { display: flex; gap: 14px; padding: 14px; }
+  .hb-sess-top img { width: 76px; height: 76px; border-radius: var(--radius-sm); object-fit: cover; flex: none; border: 1px solid var(--color-line); }
+  .hb-sess-info { flex: 1; min-width: 0; }
+  .hb-sess-info .k { font-size: var(--text-xs); color: var(--color-muted); }
+  .hb-sess-info h3 { margin: 3px 0 5px; font-size: var(--text-lg); font-weight: 600; letter-spacing: -.01em; }
+  .hb-sess-info p { font-size: var(--text-sm); color: var(--color-muted); line-height: 1.5; }
+  .hb-sess-steps { display: flex; border-top: 1px solid var(--color-line); }
+  .hb-sess-steps div { flex: 1; padding: 11px 12px; text-align: center; }
+  .hb-sess-steps div + div { border-left: 1px solid var(--color-line); }
+  .hb-sess-steps b { display: block; font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hb-sess-steps small { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .hb-kcal { flex: none; font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hb-kcal b { color: var(--color-text); font-weight: 500; }
+  .hb-cta { margin-top: 18px; }
+</style>
+</head>
+<body>
+<c-mp-top title="今日" left="12 月 11 日 周四" />
+
+<main class="mp-page">
+  <div class="hb-greet">
+    <h1>今天还剩 1,024 千卡</h1>
+    <p>目标 1,800 ｜ 已摄入 776 ｜ 运动抵扣 320</p>
+  </div>
+
+  <section class="card hb-energy" aria-label="热量预算">
+    <div class="hb-energy-main">
+      <div class="hb-lbl">热量预算</div>
+      <div class="hb-big"><strong class="num">1,024</strong><span>kcal 可用</span></div>
+      <div class="hb-track">
+        <div class="meter"><i style="width:43%"></i></div>
+        <div class="hb-note"><span>已摄入 <b>776</b></span><span>目标 <b>1,800</b></span></div>
+      </div>
+    </div>
+    <div class="hb-ring">
+      <svg viewBox="0 0 92 92" aria-hidden="true">
+        <circle cx="46" cy="46" r="38" fill="none" stroke="#E4E4E7" stroke-width="6"/>
+        <circle cx="46" cy="46" r="38" fill="none" stroke="#2563EB" stroke-width="6"
+          stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="136.1"
+          transform="rotate(-90 46 46)"/>
+      </svg>
+      <div class="hb-pct"><b class="num">43%</b><small>进度</small></div>
+    </div>
+  </section>
+
+  <dl class="macro-grid hb-macro">
+    <div><dt>蛋白质</dt><dd class="num">62<small> / 120 g</small></dd></div>
+    <div><dt>碳水</dt><dd class="num">74<small> / 180 g</small></dd></div>
+    <div><dt>脂肪</dt><dd class="num">24<small> / 55 g</small></dd></div>
+  </dl>
+
+  <div class="sec">
+    <h2>今日训练</h2>
+    <a href="train-plan.html">查看计划<svg class="icon" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg></a>
+  </div>
+  <a class="card hb-sess" href="train-session.html">
+    <div class="hb-sess-top">
+      <img src="assets/ai-photo-fitness-05.jpg" alt="哑铃架">
+      <div class="hb-sess-info">
+        <div class="k">第 3 周 · 训练日 2</div>
+        <h3>上肢推 · 卧推日</h3>
+        <p>卧推 4×8 ｜ 肩上推 3×10 ｜ 绳索下压 3×12</p>
+      </div>
+    </div>
+    <div class="hb-sess-steps">
+      <div><b class="num">—</b><small>组已完成</small></div>
+      <div><b class="num">—</b><small>预计时长</small></div>
+      <div><b class="num">—</b><small>预计消耗</small></div>
+    </div>
+  </a>
+
+  <div class="sec">
+    <h2>今日饮食</h2>
+    <a href="meal-log.html">全部记录<svg class="icon" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg></a>
+  </div>
+  <div class="rows">
+    <a class="row" href="meal-log.html">
+      <time>08:12</time>
+      <span class="grow"><span class="nm">燕麦 + 无糖豆浆</span><span class="sub">早餐</span></span>
+      <span class="hb-kcal"><b>320</b> kcal</span>
+    </a>
+    <a class="row" href="meal-log.html">
+      <time>12:30</time>
+      <span class="grow"><span class="nm">鸡胸糙米饭</span><span class="sub">午餐</span></span>
+      <span class="hb-kcal"><b>410</b> kcal</span>
+    </a>
+    <a class="row" href="meal-log.html">
+      <time>16:05</time>
+      <span class="grow"><span class="nm">乳清蛋白 1 勺</span><span class="sub">加餐</span></span>
+      <span class="hb-kcal"><b>46</b> kcal</span>
+    </a>
+  </div>
+
+  <a class="cta block hb-cta" href="meal-add.html">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg>记录一餐
+  </a>
+</main>
+
+<c-mp-tabbar todayHref="home-b.html" todayOn="true" trainHref="train-plan.html" trainOn="false" dataHref="data-trend.html" dataOn="false" meHref="me.html" meOn="false" />
+</body>
+</html>

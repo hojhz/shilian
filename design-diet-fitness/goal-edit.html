@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>目标设置 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .ge-page { padding-bottom: 132px; }
+
+  .ge-field { display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 60px; border-bottom: 1px solid var(--color-line); }
+  .ge-field:last-child { border-bottom: 0; }
+  .ge-field .ge-lbl { flex: 1; min-width: 0; }
+  .ge-field .nm { display: block; font-size: var(--text-md); }
+  .ge-field .sub { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); }
+  .ge-field .ge-input {
+    flex: none; display: inline-flex; align-items: baseline; gap: 3px;
+    height: 44px; padding: 0 12px; border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+  }
+  .ge-field input {
+    width: 56px; height: 100%; border: 0; background: none; padding: 0;
+    font: inherit; font-size: var(--text-lg); font-weight: 600; text-align: right;
+    color: var(--color-text); font-variant-numeric: tabular-nums;
+  }
+  .ge-field input:focus { outline: none; }
+  .ge-field .unit { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .ge-block { margin-top: 22px; }
+  .ge-block-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .ge-block-head h2 { font-size: var(--text-sm); font-weight: 600; }
+  .ge-block-head span { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .ge-result { margin-top: 24px; padding: 18px 16px 16px; }
+  .ge-result .k { font-size: var(--text-sm); color: var(--color-muted); }
+  .ge-result .ge-big { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+  .ge-result .ge-big strong { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .ge-result .ge-big span { font-size: var(--text-sm); color: var(--color-muted); }
+  .ge-result .ge-note { margin-top: 8px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.6; }
+  .ge-result .macro-grid { margin-top: 14px; }
+  .ge-result .macro-grid > div { background: var(--color-surface-2); }
+</style>
+</head>
+<body>
+<c-mp-top title="目标设置" back="me.html" />
+
+<main class="mp-page ge-page">
+  <div class="rows">
+    <label class="ge-field">
+      <span class="ge-lbl"><span class="nm">当前体重</span><span class="sub">早上空腹称的</span></span>
+      <span class="ge-input"><input type="text" inputmode="decimal" value="76.4" aria-label="当前体重"><span class="unit">kg</span></span>
+    </label>
+    <label class="ge-field">
+      <span class="ge-lbl"><span class="nm">目标体重</span><span class="sub">按 BMI 落在正常区间</span></span>
+      <span class="ge-input"><input type="text" inputmode="decimal" value="72" aria-label="目标体重"><span class="unit">kg</span></span>
+    </label>
+  </div>
+
+  <div class="ge-block">
+    <div class="ge-block-head"><h2>每周减重</h2><span>慢一点更稳</span></div>
+    <div class="seg" role="tablist" aria-label="每周减重速度">
+      <a href="goal-edit.html" role="tab" aria-selected="false">0.25 kg</a>
+      <a href="goal-edit.html" role="tab" aria-selected="true">0.5 kg</a>
+      <a href="goal-edit.html" role="tab" aria-selected="false">0.75 kg</a>
+    </div>
+  </div>
+
+  <div class="ge-block">
+    <div class="ge-block-head"><h2>活动水平</h2><span>按最近一个月估</span></div>
+    <div class="chips" role="radiogroup" aria-label="活动水平">
+      <a class="chip" role="radio" aria-selected="false" href="goal-edit.html">久坐</a>
+      <a class="chip" role="radio" aria-selected="true" href="goal-edit.html">轻度</a>
+      <a class="chip" role="radio" aria-selected="false" href="goal-edit.html">中度</a>
+      <a class="chip" role="radio" aria-selected="false" href="goal-edit.html">高强度</a>
+    </div>
+  </div>
+
+  <section class="card ge-result">
+    <div class="k">每日建议摄入</div>
+    <div class="ge-big"><strong>1,800</strong><span>kcal</span></div>
+    <p class="ge-note">按轻度活动、每周减 0.5 kg 算的，比维持体重少 550 kcal。</p>
+    <dl class="macro-grid">
+      <div><dt>蛋白质</dt><dd class="num">120<small> g</small></dd></div>
+      <div><dt>碳水</dt><dd class="num">180<small> g</small></dd></div>
+      <div><dt>脂肪</dt><dd class="num">55<small> g</small></dd></div>
+    </dl>
+  </section>
+</main>
+
+<div class="mp-actionbar">
+  <a class="cta" href="me.html">保存</a>
+</div>
+</body>
+</html>

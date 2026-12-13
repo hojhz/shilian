@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>卧推日 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .ts-page { padding-bottom: 132px; }
+
+  .ts-prog { padding: 4px 0 18px; }
+  .ts-prog-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .ts-prog-head span { font-size: var(--text-sm); color: var(--color-muted); }
+  .ts-prog-head b { font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .ts-main { padding: 18px 16px 16px; }
+  .ts-main .k { font-size: var(--text-xs); color: var(--color-muted); }
+  .ts-main h1 { margin-top: 4px; font-size: var(--text-xl); font-weight: 600; letter-spacing: -.02em; }
+  .ts-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .ts-field { background: var(--color-surface-2); border-radius: var(--radius-md); padding: 10px 12px 12px; }
+  .ts-field .ts-lbl { font-size: var(--text-xs); color: var(--color-muted); }
+  .ts-stepper { display: flex; align-items: center; justify-content: space-between; gap: 2px; margin-top: 4px; }
+  .ts-stepper button {
+    position: relative; width: 44px; height: 44px; flex: none; padding: 0; border: 0; background: none;
+    display: inline-flex; align-items: center; justify-content: center; color: var(--color-text);
+  }
+  .ts-stepper button::before {
+    content: ""; position: absolute; width: 36px; height: 36px;
+    border: 1px solid var(--color-line); border-radius: var(--radius-full);
+    background: var(--color-surface);
+  }
+  .ts-stepper button:active::before { background: var(--color-line); }
+  .ts-stepper .icon { position: relative; width: 16px; height: 16px; }
+  .ts-stepper .ts-val { display: flex; align-items: baseline; gap: 2px; font-size: var(--text-xl); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .ts-stepper .ts-val small { font-size: var(--text-xs); font-weight: 400; color: var(--color-muted); }
+  .ts-main .cta { margin-top: 14px; }
+
+  .ts-sec { margin-top: 22px; }
+  .ts-sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .ts-sec-head h2 { font-size: var(--text-sm); font-weight: 600; }
+  .ts-sec-head span { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .ts-set { display: flex; align-items: center; gap: 10px; padding: 13px 16px; min-height: 56px; border-bottom: 1px solid var(--color-line); }
+  .ts-set:last-child { border-bottom: 0; }
+  .ts-set .ts-n { width: 52px; flex: none; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+  .ts-set .grow { flex: 1; min-width: 0; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+  .ts-set .ts-st { flex: none; font-size: var(--text-xs); color: var(--color-muted); }
+  .ts-set .icon { width: 18px; height: 18px; flex: none; color: var(--color-success); }
+  .ts-set.ts-doing .ts-st { color: var(--color-accent); font-weight: 500; }
+  .ts-set.ts-doing .ts-n { color: var(--color-accent); font-weight: 600; }
+
+  .ts-bar { display: grid; grid-template-columns: 96px 1fr; gap: 10px; }
+  .ts-bar .ghost { width: 100%; border-radius: var(--radius-md); }
+</style>
+</head>
+<body>
+<c-mp-top title="卧推日" back="train-plan.html" />
+
+<main class="mp-page ts-page">
+  <div class="ts-prog">
+    <div class="ts-prog-head">
+      <span>第 3 组 / 共 4 组</span>
+      <b>已完成 2 组</b>
+    </div>
+    <div class="meter"><i style="width:50%"></i></div>
+  </div>
+
+  <section class="card ts-main">
+    <div class="k">第 3 组</div>
+    <h1>杠铃卧推</h1>
+    <div class="ts-inputs">
+      <div class="ts-field">
+        <div class="ts-lbl">重量</div>
+        <div class="ts-stepper">
+          <button type="button" aria-label="减少重量"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg></button>
+          <span class="ts-val num">40<small>kg</small></span>
+          <button type="button" aria-label="增加重量"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg></button>
+        </div>
+      </div>
+      <div class="ts-field">
+        <div class="ts-lbl">次数</div>
+        <div class="ts-stepper">
+          <button type="button" aria-label="减少次数"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg></button>
+          <span class="ts-val num">8<small>次</small></span>
+          <button type="button" aria-label="增加次数"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <button class="cta" type="button">完成这组</button>
+  </section>
+
+  <section class="ts-sec">
+    <div class="ts-sec-head"><h2>已完成</h2><span>组间休息 90 秒</span></div>
+    <div class="rows">
+      <div class="ts-set" data-ex="0" data-gi="0">
+        <span class="ts-n">第 1 组</span>
+        <span class="grow">40 kg × 8</span>
+        <span class="ts-st">完成 · 点撤销</span>
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>
+      </div>
+      <div class="ts-set" data-ex="0" data-gi="1">
+        <span class="ts-n">第 2 组</span>
+        <span class="grow">40 kg × 8</span>
+        <span class="ts-st">完成 · 点撤销</span>
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>
+      </div>
+      <div class="ts-set ts-doing">
+        <span class="ts-n">第 3 组</span>
+        <span class="grow">40 kg × 8</span>
+        <span class="ts-st">进行中</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="mp-actionbar">
+  <div class="ts-bar">
+    <a class="ghost" href="train-plan.html">跳过</a>
+    <a class="cta" href="train-plan.html">结束训练</a>
+  </div>
+</div>
+</body>
+</html>

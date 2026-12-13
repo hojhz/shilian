@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>关于食练 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .ab-page { padding-bottom: 96px; }
+
+  .ab-hero { display: flex; align-items: center; gap: 14px; padding: 6px 0 20px; }
+  .ab-logo {
+    flex: none; width: 56px; height: 56px; border-radius: 14px;
+    background: var(--color-primary); color: var(--color-primary-ink);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .ab-logo .icon { width: 30px; height: 30px; }
+  .ab-hero .grow { flex: 1; min-width: 0; }
+  .ab-hero h1 { font-size: var(--text-xl); font-weight: 600; letter-spacing: -.01em; }
+  .ab-hero p { margin-top: 4px; font-size: var(--text-sm); color: var(--color-muted); }
+  .ab-hero p b { font-variant-numeric: tabular-nums; color: var(--color-text); font-weight: 500; }
+
+  .ab-ver { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+  .ab-ver .grow { flex: 1; min-width: 0; }
+  .ab-ver .nm { display: block; font-size: var(--text-md); }
+  .ab-ver .sub { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); }
+  .ab-ver .val { font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+  .ab-tag {
+    display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+    border-radius: var(--radius-full); background: var(--color-accent-soft);
+    color: var(--color-accent); font-size: var(--text-xs); font-weight: 500;
+  }
+
+  /* 公众号卡：二维码占位 + 关注动作 */
+  .ab-mp { padding: 16px; }
+  .ab-mp-head { display: flex; align-items: center; gap: 12px; }
+  .ab-mp-head .ab-logo {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: var(--color-surface-2); color: var(--color-text);
+  }
+  .ab-mp-head .ab-logo .icon { width: 22px; height: 22px; }
+  .ab-mp-head .grow { flex: 1; min-width: 0; }
+  .ab-mp-head .nm { display: block; font-size: var(--text-md); font-weight: 600; }
+  .ab-mp-head .sub { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); font-family: var(--font-mono); }
+
+  .ab-qr {
+    display: flex; align-items: center; gap: 14px; margin-top: 14px;
+    padding: 12px; border-radius: var(--radius-sm); background: var(--color-surface-2);
+  }
+  .ab-qr-code {
+    flex: none; width: 76px; height: 76px; border-radius: 6px;
+    background:
+      linear-gradient(90deg, var(--color-line-strong) 1px, transparent 1px) 0 0 / 8px 8px,
+      linear-gradient(var(--color-line-strong) 1px, transparent 1px) 0 0 / 8px 8px,
+      var(--color-surface);
+    border: 1px solid var(--color-line);
+    position: relative;
+  }
+  .ab-qr-code::before, .ab-qr-code::after {
+    content: ""; position: absolute; width: 20px; height: 20px;
+    border: 3px solid var(--color-text); border-radius: 2px;
+  }
+  .ab-qr-code::before { left: 6px; top: 6px; }
+  .ab-qr-code::after { right: 6px; top: 6px; }
+  .ab-qr-txt { flex: 1; min-width: 0; }
+  .ab-qr-txt p { font-size: var(--text-sm); line-height: 1.65; color: var(--color-text); }
+  .ab-qr-txt span { display: block; margin-top: 6px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.6; }
+
+  .ab-note { margin-top: 18px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.75; }
+  .ab-foot { margin-top: 26px; text-align: center; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.8; }
+  .ab-foot a { color: var(--color-muted); }
+
+  .ab-static {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 56px; padding: 8px 16px; border-bottom: 1px solid var(--color-line);
+  }
+  .ab-static:last-child { border-bottom: 0; }
+  .ab-static .grow { flex: 1; min-width: 0; }
+  .ab-static .nm { display: block; font-size: var(--text-md); }
+  .ab-static .sub { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); }
+  .ab-static .icon { flex: none; width: 20px; height: 20px; color: var(--color-muted); }
+  .ab-ok {
+    flex: none; display: inline-flex; align-items: center; gap: 3px;
+    font-size: var(--text-xs); color: var(--color-success-ink);
+  }
+  .ab-ok .icon { width: 14px; height: 14px; color: currentColor; }
+
+  .ab-ver-tag { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+
+  .ab-log { padding: 16px; }
+  .ab-log-h { display: flex; align-items: baseline; gap: 8px; }
+  .ab-log-h b { font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ab-log-h span { font-size: var(--text-xs); color: var(--color-muted); }
+  .ab-log ul { margin: 12px 0 0; padding: 0; list-style: none; }
+  .ab-log li {
+    position: relative; padding: 5px 0 5px 16px;
+    font-size: var(--text-sm); line-height: 1.7;
+  }
+  .ab-log li::before {
+    content: ""; position: absolute; left: 3px; top: 14px;
+    width: 5px; height: 5px; border-radius: var(--radius-full); background: var(--color-line-strong);
+  }
+  .ab-log-note { margin-top: 12px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.7; }
+  .ab-page { scroll-behavior: smooth; }
+  .ab-page [id] { scroll-margin-top: 96px; }
+</style>
+</head>
+<body>
+<c-mp-top title="关于食练" back="me.html" />
+
+<main class="mp-page ab-page">
+  <div class="ab-hero">
+    <span class="ab-logo"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-flame-outline"/></svg></span>
+    <span class="grow">
+      <h1>食练</h1>
+      <p>版本 <b>0.1.0</b> · 体验版</p>
+    </span>
+  </div>
+
+  <div class="rows">
+    <div class="ab-ver">
+      <span class="grow"><span class="nm">当前版本</span><span class="sub">2025 年 12 月 11 日更新</span></span>
+      <span class="val">0.1.0 <span class="ab-tag">体验版</span></span>
+    </div>
+    <a class="row" href="#changelog">
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-info-circle-outline"/></svg>
+      <span class="grow"><span class="nm">更新内容</span><span class="sub">0.1.0 新增了什么</span></span>
+      <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
+    </a>
+    <div class="ab-static">
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-activity-outline"/></svg>
+      <span class="grow"><span class="nm">检查更新</span><span class="sub">已是最新版本</span></span>
+      <span class="ab-ok"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>最新</span>
+    </div>
+  </div>
+
+  <div class="sec" id="changelog"><h2>更新内容</h2><span class="ab-ver-tag">0.1.0</span></div>
+  <section class="card ab-log">
+    <div class="ab-log-h">
+      <b>0.1.0</b><span>体验版 · 2025 年 12 月 11 日</span>
+    </div>
+    <ul>
+      <li>新增：提醒总开关与五项提醒时间、预览、授权引导</li>
+      <li>新增：训练计划库与自定义训练日</li>
+      <li>新增：数据趋势、周报汇总</li>
+      <li>改进：食物搜索支持常用份量换算</li>
+      <li>修复：切换日期后合计不刷新的问题</li>
+    </ul>
+    <p class="ab-log-note">体验版期间数据结构还会调整，正式版发布前可能有一次数据迁移。</p>
+  </section>
+
+  <div class="sec"><h2>公众号</h2></div>
+  <section class="card ab-mp">
+    <div class="ab-mp-head">
+      <span class="ab-logo"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-flame-outline"/></svg></span>
+      <span class="grow">
+        <span class="nm">食练服务号</span>
+        <span class="sub">gh_xxxxxxxxxxxx</span>
+      </span>
+      <span class="ab-tag">官方</span>
+    </div>
+    <div class="ab-qr">
+      <span class="ab-qr-code" role="img" aria-label="公众号二维码"></span>
+      <span class="ab-qr-txt">
+        <p>长按识别，关注后提醒会推到微信里。</p>
+        <span>一周最多 8 条，不发广告。取关随时，已记的数据不动。</span>
+      </span>
+    </div>
+  </section>
+
+  <div class="sec"><h2>协议与隐私</h2></div>
+  <div class="rows">
+    <a class="row" href="privacy.html">
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-shield-check-outline"/></svg>
+      <span class="grow"><span class="nm">隐私条款</span></span>
+      <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
+    </a>
+    <a class="row" href="privacy.html#terms">
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-info-circle-outline"/></svg>
+      <span class="grow"><span class="nm">用户协议</span></span>
+      <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
+    </a>
+    <a class="row" href="privacy.html#collect">
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-shield-check-outline"/></svg>
+      <span class="grow"><span class="nm">个人信息收集清单</span></span>
+      <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
+    </a>
+    <a class="row" href="privacy.html#delete">
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-trash-outline"/></svg>
+      <span class="grow"><span class="nm">注销账号与删除数据</span></span>
+      <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
+    </a>
+  </div>
+
+  <p class="ab-note">食练只做记录和参考，不提供诊断、治疗或处方。身体有状况请找医生。热量和营养数据来自公开食物成分表，实际值受做法和份量影响，误差在 ±10% 内属正常。</p>
+
+  <p class="ab-foot">
+    食练 0.1.0 · 体验版<br>
+    <a href="privacy.html">隐私条款</a> · <a href="privacy.html#terms">用户协议</a>
+  </p>
+</main>
+</body>
+</html>

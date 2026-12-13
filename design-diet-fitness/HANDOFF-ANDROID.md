@@ -1,0 +1,303 @@
+# 交接：食练 → 安卓 App（自用）
+
+> 新会话第一句直接说：**「读 design-diet-fitness/HANDOFF-ANDROID.md，我们继续做安卓自用版」**
+> 这份文件是唯一可信的状态源；对话里说的不算。
+
+## 一、这件事现在到哪了
+
+| 项 | 状态 |
+|---|---|
+| 设计稿（H5，375×812 miniprogram 观感） | **26 屏，已完工并校验通过** |
+| 微信小程序上线路线 | **已调研完，暂缓**（结论见第五节，别再重跑） |
+| Capacitor 安卓壳 | **已跑通**，工程在 `shilian-app/` |
+| 24 屏接真数据 | **已完成**（训练五页 + 数据页 + 导出/备份 + 通知） |
+| 渲染审计 + 缺陷修复 | **已完成**，20 屏 × 375×812 全绿（见 6.0） |
+| 文案去微信化 | **已完成**：静态 HTML 与运行时替换双管齐下（见 6.2） |
+| 应用图标 / 启动屏 / 主题色 | **已换成深色 #18181B**（原来是蓝底白字，与设计稿不符） |
+| 正式签名 APK | **已出包**：`shilian-app/dist/食练-0.5.11-release.apk`（5.60 MB，versionCode 16，versionName **0.5.11**）——在线动作库 + 自定义食物 + 餐照留档 + Health Connect 读步数折算（0.5.8 修好 READ_STEPS 授权；0.5.9/10 修「再次同步重复弹授权」+ 休息日隐藏训练统计 + 真实组数 + 并发同步保护；0.5.11 关掉长按链接弹 .html 菜单） |
+| 真机验证 | **用户明确不需要**（2026-12-13：「不需要真机验收，不需要测试」）—— 出包即交付，不再跑 6.3 那套验收流程 |
+
+
+## 二、文件在哪
+
+### 2.1 设计稿（源，别删）
+`C:\Users\hojhz\Documents\deepseek-harness\default-workspace\design-diet-fitness`
+
+```
+design-diet-fitness/
+├── tokens.css          # 设计变量（颜色/字号/圆角/间距），浅深色两套
+├── app.css             # 全部共享样式
+├── plan-data.js        # window.PLAN：动作库、默认计划、草稿读写
+├── icons.svg           # 25 个 tabler symbol
+├── components/         # mp-top.html / mp-tabbar.html
+├── page-settings.json  # 26 屏注册表
+└── *.html              # 26 屏
+```
+
+### 2.2 安卓工程（干活的地方）
+`C:\Users\hojhz\Documents\deepseek-harness\default-workspace\shilian-app`
+
+```
+shilian-app/
+├── web/                     # 覆盖层：构建期盖到 www/ 上，设计稿本身不动
+│   ├── store.js             # localStorage ↔ 文件双向镜像（DATA/store.json）
+│   ├── sl-data.js           # 饮食/体重/目标数据层 window.SLD
+│   ├── sl-train.js          # 训练会话数据层 window.SLT
+│   ├── sl-notify.js         # 本地通知排程 window.SLN
+│   ├── shell.js / shell.css # WebView 适配（安全区、返回键、状态栏、启动遮罩）
+│   ├── train-session.css    # 训练页专用样式
+│   ├── privacy.html / remind-allow.html / remind-preview.html   # 重写过的整页
+│   └── pages/*.js           # 16 个页面的接线脚本
+├── tools/
+│   ├── build-web.mjs        # design-diet-fitness → www/（展开组件、注入、去死链）
+│   ├── build-apk.mjs        # 一键 build-web → cap sync → gradle assembleRelease
+│   ├── make-icons.py        # 生成图标/启动图/通知小图标
+│   ├── check-web.mjs / check-icons.mjs / patch-icons.mjs / probe.mjs / dl.mjs
+├── www/                     # 构建产物（每次 build 全量重建，别手改）
+├── android/                 # Capacitor 生成的原生工程
+│   ├── keystore/shilian-release.jks     # 正式签名密钥（务必备份）
+│   ├── keystore.properties              # 密钥口令
+│   └── app/build/outputs/apk/release/app-release.apk
+└── dist/食练-0.5.3-release.apk          # 拷贝出来的成品（0.3.0 / 0.4.0 / 0.5.0 / 0.5.1 / 0.5.2 也留着）
+```
+
+## 三、已定的事实（别推翻重来）
+
+- 视觉方向已锁定：暖白底、单一黑色主色、无渐变无阴影堆叠、数字用 tabular-nums。
+- 单位：375 宽设计稿，1rpx = 0.5px；现有 CSS 全部是 px，不用换算。
+- **数据双写**：页面照旧用 `localStorage`，`store.js` 在后台把它整体镜像到 `Directory.Data/store.json`，页面代码零改动。启动时先水合再放行页面脚本（`type="text/sl-deferred"`）。
+- **构建期改写**：`build-web.mjs` 会展开 `<c-mp-top>` / `<c-mp-tabbar>`、注入脚本、把 `home-b.html` 改名成 `index.html`、去掉微信专属屏（`login` / `remind-follow` / `remind-ics`）并把链接改到替代页。所以 **`www/` 是生成物，永远改 `web/` 和 `design-diet-fitness/`**。
+- 训练数据模型：会话 `{ d, nm, start, end, ex:[{ id, target:{sets,reps,kg}, log:[{kg,reps,at}] }] }`，存 `localStorage['sl.sess.v1']`；运动消耗写 `sl.burn.<日期>`。
+- 训练计划模型：`{ nm, days:[ { id, nm, wd, ex:[ {id, sets, reps, kg, prog} ] } ] }`，`wd` 是 0–6（周一=0）。
+- 签名：`com.wangxin.shilian` / keystore 口令 `shilian2026`（自用，别再生成第二个，否则覆盖安装会失败）。
+- **版本号只有一个来源**：`android/app/build.gradle` 的 `versionName`。`build-web.mjs` 读它生成 `window.SL_VER` 注入每个页面，`about.js` / `me.js` 都用 `window.SL_VER`，别再在 JS/HTML 里写死版本号。
+- **页面初始状态由构建期决定**：设计稿里的 `<html data-state="...">` 是预览开关（比如 `train-edit.html` 的 `sheet` 会一进去就弹操作面板）。`build-web.mjs` 的 `RESET_STATE` 表统一压回：`me.html` → `user`，其余 → `default`。新加页面如果设计稿带状态，记得往表里补一条。
+
+
+## 四、怎么出包 / 怎么装
+
+```powershell
+cd C:\Users\hojhz\Documents\deepseek-harness\default-workspace\shilian-app
+node tools\build-apk.mjs           # release，正式签名
+node tools\build-apk.mjs debug     # 调试包
+```
+
+脚本内部把 JDK / SDK / GRADLE_USER_HOME 都写死了：
+- JDK `D:\shilian-build\toolchain\jdk-21.0.13.1+2`
+- SDK `D:\shilian-build\toolchain\android-sdk`（platforms/android-35、build-tools 35.0.0）
+- Gradle 缓存 `D:\shilian-build\gradle-home`
+
+装到手机（USB 调试打开）：
+
+```powershell
+& "D:\shilian-build\toolchain\android-sdk\platform-tools\adb.exe" install -r "dist\食练-0.5.4-release.apk"
+```
+
+或者把 apk 传手机点击安装（需要在系统里允许「安装未知来源」）。
+
+## 五、微信小程序路线的结论（已调研，省得重跑）
+
+- 主体：个人可上架（未认证也行），但**不能微信支付、不能 web-view、不能做社区**；企业/个体户才全开。
+- 类目选「工具 → 健康管理」，资质要求是 `/`；别碰「医疗服务 → 其他医学健康服务」。
+- 备案是硬门槛：平台初审 1–2 天 → 12381 短信核验**24 小时内**完成 → 通管局 1–20 工作日。
+- 手机号验证 0.03 元/次，用 openid 登录即可。
+- 内容红线：不夸大功效、类目相符、不做纯静态壳。
+- 最省事路径：个人主体 + 健康管理 + 云开发（跳过域名备案）+ openid，30 元两周上。
+
+## 六、下一步（按顺序）
+
+### 6.0 0.4.0 这轮修了什么（别改回去）
+
+1. **`toast` 全局未定义** —— `meal-add` / `train-session` 里调 `toast(...)` 会抛错。已在 `web/shell.js` 的 `go()` 前挂 `window.toast`（懒建 `#slToast`，`bottom: calc(28px + env(safe-area-inset-bottom))`，2s 淡出）。页面内如果自己有局部 `toast`，会自然遮蔽全局，没影响。
+2. **`me.html` 登录态被自己删掉** —— `me.js` 原来先设 `data-state='user'` 又 `removeAttribute('data-state')`，导致「未登录」和「王新兴」两套内容同时显示。现在只留 `setAttribute('data-state','user')`。
+3. **`.me-login` 在 user 态被 CSS 隐藏** —— 这个按钮被复用成「记体重」入口，但 `html[data-state="user"] .me-login{display:none}` 把它藏了。已在 `web/shell.css` 末尾覆盖回 `display:block`。
+4. **`train-edit.html` 一进去就弹面板** —— 见第三节「页面初始状态」。
+5. **`train-plan.js` 周条不认周起始偏好** —— 原来固定周一起，用户选周日起还是按周一排。现在按 `SLP.weekStart()` 算 `order` 数组，但 `wd` 存储仍是「周一=0」，没动数据模型。
+6. **版本号三处对不上**（0.3.0 / 0.2.0 / 0.1.0）—— 改成构建期注入 `window.SL_VER`，见第三节。
+
+审计手段：`check_design` 20 屏 × 375×812 全通过；`look_design` 逐屏看图；`node --check` 全部脚本通过。**注意本机没有 npm**，装不了 jsdom，DOM 级自动化冒烟做不了，只能靠无头浏览器截图人工审。
+
+### 6.2 0.5.0 这轮改了什么（别改回去）
+
+1. **图标/启动屏/主题色换成设计稿的黑白调** —— 原来 `make-icons.py` 里 `ACCENT = (37,99,235)` 是蓝底白字，跟暖白+纯黑的设计稿不是一路。现在 `ACCENT = (24,24,27)`（#18181B），`values/ic_launcher_background.xml` 与 `values/colors.xml` 的 colorPrimary/colorPrimaryDark/colorAccent 同步改成 #18181B，`splashBackground` 保持 #FAFAF9。**重生成图标必须用 dsh 自带 python**（系统 python 没装 PIL）：
+   `C:\Users\hojhz\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe tools\make-icons.py`
+2. **导出页加了显式的「从备份恢复」入口** —— 原来恢复藏在「长按标题 3 秒」，自用版根本找不到。`web/pages/data-export.js` 新增 `restoreFromFile()` / `mountRestoreRow()`，在 `#exList` 后面插一个 `<button class="ex-li ex-restore">`（样式在 `web/shell.css` 第 8 节，虚线边框）。
+3. **文案全面去微信化，分两层做**：
+   - **运行时**：`pages/remind.js` 把 `.rm-intro`、`#mpCard`、`.rm-foot`、「在微信里收」章节标题整块换成本地通知的说法；`pages/about.js` 把「公众号」章节换成「数据在哪」；`pages/data-export.js` 换掉 `.ex-note` 页脚。
+   - **构建期**：`tools/build-web.mjs` 的 `processHtml` 里加了一批 `html.replace(...)`，把**纯静态**的那些先换掉。原因有两个：页面脚本要等 store 水合完才跑，中间会闪一下旧文案；而且验证时 grep 产物会误判成「没改」。
+   - **验证口径**：解包 APK 后 grep `assets/public/*.html` 里不能有 `微信「文件」|在微信里收|订阅消息|长按标题选`。`about.html` 第 38 行那条 `/* 公众号卡 */` 是 CSS 注释，无影响。
+4. **`tools/preview.mjs`（截图夹具，不进 APK）** —— `gate()` 在无 profile 时会把任何页重定向到 onboarding，导致 `look_design` 截出来全是同一屏。这个脚本把 `www/` 复制到 `.preview/`，关掉 `gate()` 并注入 seed 数据（profile/goal/weight/meal 四类键）。**seed 的键名有坑**：`sl.goal.v1` 的 `start` 是起始体重数值不是日期；体重键是 `sl.weight.v1` 不是 `sl.wt.v1`，格式 `[{d,kg}]`；日期锚点只在 `profile.start`。
+5. **跨零点自动换日** —— `web/shell.js` 的 `checkDay()` 记加载时的日期键，`visibilitychange → visible` 时发现变了就 `location.reload()`，避免第二天打开还显示「今天」的旧数据。
+
+审计手段：`check_design` 15 屏全通过；`look_design` 逐屏看过 remind / remind-allow / remind-time / remind-preview / data-export / about / me；`node tools/_smoke-pages.js` 全 PASS。
+
+### 6.3 真机验收（用户明确说不需要，保留备查）
+
+> **2026-12-13 用户明确说：「不需要真机验收，不需要测试」。** 以下流程不要再主动跑，除非用户改口。
+
+1. **真机跑一遍 24 屏**，重点看：状态栏安全区、底部 tabbar 是否被手势条压住、滚动回弹、输入框弹起时底栏是否上移、字体（安卓没有 PingFang，已兜底到 Noto Sans CJK）。
+2. 接通知后验一遍：改提醒时间 → 退到后台 → 到点是否真响；点通知是否跳到对应页。
+3. 数据落盘验一遍：填几条记录 → 杀进程重开 → 数据还在；导出 JSON → 清数据 → 恢复。
+4. 有问题记到第七节，别在对话里散着。
+
+### 6.4 「我的」页体重卡重做（0.5.1 起带上）
+
+**问题**：`me.html` 里 `.me-login` 那条「登录 / 注册」是整条 327×44 的描边胶囊，`pages/me.js` 直接复用它当记体重入口（`login.textContent = '最近 74.7 kg · 记一次'`），结果又长又空、没有主次。
+
+**现在的做法**（`design-diet-fitness/me.html` + `shilian-app/web/pages/me.js`）：
+- 删掉 `.me-login`，换成 `<section class="card me-wt" id="wtCard" role="button" tabindex="0">`：左上小标题「当前体重」、右侧实心黑胶囊「+ 记一次」（纯视觉提示，`.me-wt-add` 是 `<span>` 不是 `<button>`）、下面 28px 大号数字 + 右侧「比起始 −1.7 kg」。
+- **整张卡是点击区**，不是那个 71×30 的小胶囊 —— 之前做成独立按钮，`check_design` 报「点击区 71×30 < 44×44」。现在卡高 ~62px，点哪都能开记录面板；`keydown` 补了 Enter / Space。
+- 差值用 `goal.start`（起始体重数值）算，`|diff| < 0.05` 显示「与起始持平」，否则绿 `is-down` / 橙 `is-up`；单位跟随 `P.wu()`（kg / 斤 / lb）。
+- 无记录时数字显示 `—`、右侧「还没记过」。
+- 入口 `weightSheet()` 逻辑没动，仍是底部弹层写 `sl.weight.v1`。
+
+**弹层里的输入框也改了**（同一个 `weightSheet()`）：
+- 原来是一个 12px 圆角、浅灰底的方框，里面塞 24px 数字 + 右侧单位。改成 **999px 全圆角胶囊**（335×63 → 高度由 `min-height:44px` 的 input 撑开），数字提到 26px 加 `letter-spacing:-.02em`，单位 `padding-top:6px` 做基线微调。
+- **系统 focus ring 会落在 input 上把圆角切掉**（截图里那个蓝框就是这么来的）。现在 `#wtField` 是带 `1.5px solid transparent` 边框的胶囊，`focus` 时把边框染成 `--color-primary`、底色换成白，input 自己 `outline:0`。
+- 「保存」按钮从 `--color-accent`（#2563EB 蓝）改成 `--color-primary`（#18181B 黑）+ `--color-primary-ink` 白字，跟体重卡右侧那颗胶囊同色。
+- 因为弹层是 JS 动态建的、靠点击触发，`look_design` 截不到，所以在 `tools/preview.mjs` 里多生成一屏 **`me-wt.html`**（每 20ms 点一次 `#wtCard`，直到 `#wtIn` 出现为止，因为监听器要等 `me.js` 水合完才绑上）。截图验收走这一屏。
+
+**验证**：`node tools/_smoke-pages.js` 全 PASS；`check_design` me.html 两态零问题；`look_design` 逐屏看过。
+**出包**：已随 `dist/食练-0.5.3-release.apk`（versionCode 8）出包，包内 `pages/me.js` 含 `wtCard` 5 次 / `wtField` 2 次，`me.html` 含 `me-wt-add`。
+
+### 6.6 假数据清理 + 围度打通（0.5.3）
+
+用户报：「数据里面的最近记录还有假数据，围度部分还是有问题」。
+
+**假数据从哪来的**：不是设计稿，是 0.3.x 的 `seed()` 往库里写死的 9 条体重（`77.6/77.2/77.5/77.0/76.8/76.9/76.7/76.6/76.4`；日期偏移 `[56,49,42,35,28,21,14,7,1]` 天，末两条相隔 6 天）。这些一旦落进 `store.json` 就永久留着 —— 新版 `seed()` 只打 `sl.seed.v1` 标记、不写数据，也清不掉旧数据。
+
+**清法（`web/sl-data.js` 的 `migrate()`）**：按指纹认，三个条件同时成立才删 —— 正好 9 条 + kg 值集合完全等于那 9 个数 + 日期升序后的间隔依次为七个 7 天、最后 6 天（旧 seed 偏移 `[56,49,42,35,28,21,14,7,1]` 天）。删完打 `sl.migr.v1` 标记（带 `wiped` 条数），只跑一次。`me.js` 读 `SLD.legacyWiped()`，>0 时在「我的」页插一条说明，免得用户以为丢数据。
+
+**围度原来完全没有数据层**，只有 `pages/data-trend.js` 的显示逻辑和设计稿里写死的「84 → 82 cm」。补的：
+
+- `sl-data.js`：`sl.girth.v1` 按部位分序列 `{waist:[{d,cm}],chest:[],hip:[],arm:[]}`（四个部位不是每次一起量，横表会到处空着）。`GIRTH_PARTS` 四个部位带 `hint`（肚脐水平一圈 / 乳头水平一圈 / 臀部最粗处 / 上臂放松最粗处）。`addGirth(part,cm,d)` 同部位同日覆盖、范围 10–250 cm。`girthLatest()` 返回 `{id,nm,hint,n,last,first,diff}`，`diff` 只在 `n>1` 时算。
+- `sl-pref.js`：`g/gu/gf` —— 围度固定 cm，**不跟体重偏好走**（量腰围的人不会用 lb 报腰围），只有 `system==='imperial'` 才换 in。
+- `pages/data-trend.js`：girth tab 头部取「腰围，没量过腰围就退到最近量过的部位」；`girthChart()` 画腰围折线带面积填充，不足两次给提示；`girthSheet(partId)` 底部弹层（部位胶囊切换 + 999px 输入胶囊 + 44px 按钮）；「最近记录」在 girth tab 下改成「最近围度」，聚合全部位按日期倒序取 12 条，逐条往后找同部位的上一条算差；底部 CTA 改「记录围度」并开弹层。
+- `pages/data-export.js`：CSV 的「体重」段后追加围度长表 `日期,部位,围度cm`；行数统计把围度算进 `weight` 那一格。
+- `exportJSON()` 升 `ver:3` 带 `girth`；`restoreJSON()` 恢复围度；`clearAll()` 清 `K_GIRTH`。
+
+**同时清掉的设计稿静态假数**：`data-trend.html` 的 hero 大数字、整段折线 SVG、目标进度条、三条假围度行、两条假最近记录全部改成空壳（运行时由 JS 填）；`me.html` 的 `76.4` 保留（`me.js` 首帧就覆盖，且是引导页的占位参考值）。
+
+**踩的坑**：
+- `Set-Content` 改 `build.gradle` 会加 UTF-8 BOM，Gradle 直接 `Unexpected character: '﻿'` 编译失败。要改就用 `[System.IO.File]::WriteAllText` + `New-Object System.Text.UTF8Encoding($false)`，或用 edit 工具。
+- `look_design` 不认 `#girth` / `?tab=girth`，也不认新生成的屏（要重新 `preview_page` 一次才认目录里的新文件）。`tab` 变量在 `pages/data-trend.js` 里，改 HTML 字符串没用 —— 要在预览夹具里注入 `window.__SL_TAB='girth'`。
+- 弹层夹具不能一加载就点 CTA：那时 `data-trend.js` 还没改写 `href`（静态是 `me.html`），点下去直接跳走。要等 `.dt-girth [data-girth]` 出现（页面脚本已接管）再点。
+
+**验证**：`check_design` data-trend / data-trend-girth / data-export / me 全通过；`_smoke-profile.js` 新增 [8] 指纹清理、[9] 真人数据不误删、[10] 同日覆盖三组用例全 PASS；`_smoke-pages.js` / `_smoke-calc.js` 全 PASS。另按旧 seed 实际偏移 `[56,49,42,35,28,21,14,7,1]` 修正日期指纹，解决末两条相隔 6 天导致漏清的问题；三套冒烟与 release 重建再次通过。
+
+### 6.7 0.5.4 这轮加了什么（在线动作库 / 自定义食物 / 餐照 / 健康数据）
+
+**1. 在线动作库**（`shilian-app/web/sl-exercise.js`，新文件）
+
+- 数据源 `free-exercise-db`（yuhonas），三级兜底：`cdn.jsdelivr.net` → `fastly.jsdelivr.net` → `raw.githubusercontent.com`，单源 15s 超时，成功后整库落 `localStorage['sl.exercise.remote.v1']`，TTL 7 天。
+- 实测：`https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/dist/exercises.json` → 200 / 1,008,897 B / 1.08s / `Access-Control-Allow-Origin: *`。**只写 raw.githubusercontent.com 在国内网络等于动作库永远空**，所以必须 CDN 优先。
+- 转换：`convert()` 产出与 `PLAN.LIB` 同形的 `{id:'on-'+slug, nm, mg, eq, kcal, main:false, tip:'', online:true}`；肌群映射 `chest→胸 / biceps|triceps|forearms→手臂 / quadriceps|hamstrings|glutes|calf→腿 / lats|back→背 / abdominals→核心 / shoulder→肩`，器械映射 `body only→自重 / dumbbell→哑铃 / barbell→杠铃 / cable→绳索 / machine→器械 / band→弹力带 / kettlebell→壶铃`。
+- `wrapEx()` 包装 `PLAN.ex()`，训练会话里能查到在线动作（`train-session.js` 按 id 取动作，不包装会找不到）。
+- 接口：`window.SLE = { ensure, refresh, items, status, KEY, SRC, SOURCES }`。
+- UI：`design-diet-fitness/exercise-picker.html` 三个 chip 切源 —— `epLocal` / `epOnline` / `epRefresh`，`paintSrc()` 里 `$('epRefresh').hidden = src !== 'online'`。入口 `train-day.html:206` `#tdAdd` → `exercise-picker.html?d=<dayId>`，`train-day.html:274` 的 `swap` 也走同一屏。
+
+**2. 自定义食物**（`shilian-app/web/pages/custom-food.js` + `design-diet-fitness/custom-food.html`，新文件）
+
+- 数据层 `sl-data.js`：`K_CUSTOM_FOOD='sl.food.custom.v1'`、`CUSTOM_FOOD`、`customFoods()` / `customFood(id)`；搜索池 `var pool = FOOD.concat(CUSTOM_FOOD)`。
+- 字段全按「每 100g」存：`{id, nm, cat, kcal, p, c, f, g}`，`g` 是常用份量（默认 100）。
+- 分类下拉跳过「常吃」（那是自动聚合出来的，不能手写）。
+- 入口 `meal-search.html:104` 的 `#msCustom`，保存后回搜索页立即可搜。
+- 行内按钮点击区：`.cf-del` 外层 44×44 透明 + `::before` 画 32×32 圆底；`.cf-edit` `min-width/min-height` 都 44px。`check_design` 已全绿。
+
+**3. 餐照留档**（`web/sl-photo.js` + `pages/meal-add.js` + `pages/meal-log.js`）
+
+- **只做拍照存档，不做识别** —— 识别需要视觉模型 key，本机没有。`meal-add` 的「拍照识别」标签已改成「拍照留档」。
+- `SLPH` 接口：`native()`、`shot()`（调系统相机）、`album()`（相册选图）、`url(name)` / `urls(names)`（把文件名换成 WebView 能显示的地址）。照片落在 `Directory.Data/photos/`，记录里只存文件名。
+- 列表缩略图 36×36（`meal-log.html` `.ml-thumb`），`.ma-pic-del` 44×44 点击区。
+
+**4. 健康数据（Health Connect）**（`web/sl-health.js` + `pages/health-connect.js` + `android/app/src/main/java/.../plugins/HealthConnectPlugin.java`）
+
+- `minSdk` 从 23 提到 **26**（Health Connect 要求）。**读步数方案**：国行小米运动健康只向 HC 共享「步数」，**不写「活跃消耗/卡路里」**——所以先读 `ActiveCaloriesBurnedRecord`（HC 真有就用精确值），为空则退回 `readSteps` 用 `Math.round(0.00057 × 体重kg × 步数)` 折算（`sl-health.js` 的 `sync()` / `kcalFromSteps()`）。
+- 首页运动抵扣取 `max(训练估算, HC 实测/步数折算)`（`pages/home.js:19`）；「我的」页有入口（`pages/me.js:133-139`）。
+- **模拟器（MuMu）没有 Health Connect 服务**，授权链路只能在真机验。
+
+**4.1 【0.5.8 修】步数一直读不到的真因：Manifest 漏声明 `READ_STEPS`**
+
+- 症状：`requestPermission()` 秒回、不弹 HC 授权窗，`granted` 只含卡路里；`readSteps()` 永远 `{authorized:false}`；首页「运动抵扣」恒为 0。
+- 真因：`android/app/src/main/AndroidManifest.xml` 原来只写了 `<uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED"/>`，**漏了 `READ_STEPS`**。Health Connect 规定每个要读的类型都必须在 manifest 用 `uses-permission` 声明，系统才纳入可授权范围；漏声明 → `requestPermission` 静默丢掉该权限（不报错、不弹窗），`readSteps` 永远 false。Java 插件 `READ_PERMS` 里加了 READ_STEPS 也没用，manifest 是硬门槛。
+- 修：manifest 补一行 `<uses-permission android:name="android.permission.health.READ_STEPS" />`（与 `READ_ACTIVE_CALORIES_BURNED` 并列）。版本 0.5.7(12)→**0.5.8(13)**。
+- 验证（真机 CDP）：补声明重装后 `SLH.requestPermission()` → `granted.all` 含 READ_STEPS、`readSteps:true`；`readSteps({dates:[...]})` → `{authorized:true, steps:{"2026-12-13":1435,...}}`；首页「运动抵扣 62 kcal」、`热量预算 1,932 = 目标 1,870 + 抵扣 62`。近 7 天步数 1435~3886 步、折算 62~169 kcal。
+- 排查要点沉淀为技能 `capacitor-health-connect-not-native-false-negative`（含此 manifest 坑）。
+
+**4.2 【0.5.9 / 0.5.10 修】再次同步重复弹授权 + 休息日残留假统计**
+
+- **"再次同步"又弹授权**：`web/pages/health-connect.js` 原来点按钮无条件先 `H.requestPermission()`，已授权也再拉一次 HC 授权页。改成先 `H.granted()` 判断：已授权（`readSteps||readCalories`）就跳过授权直接 `H.sync(30)`；未授权才请求。按钮文案按授权态在 `refresh()` 里同步（已授权显示「再次同步」，未授权「授权并同步」）。
+- **休息日仍显示「2/4 组已完成 / 48 分 / 320」**：`design-diet-fitness/home-b.html` 的 `.hb-sess-steps` 三格是写死默认值（`2/4`、`48 分`、`320`），而 `web/pages/home.js` 在休息日（`day===null`）分支只改了标题/提示，没碰这三格 → 永远显示假数据。修：① 训练日才显示三格、休息日 `stepsRow.style.display='none'` 整行隐藏；② 三格默认值改成 `—`，避免水合前闪假数字；③ 训练日组数仍按 `SLT.all()[今天]` 的真实 log 数算（`doneSets/planSets`）。
+- **瞬时「写入 0 天」**：页面加载时的后台同步与用户手点「再次同步」并发，两次并发读插件返回空。修：`web/sl-health.js` 的 `sync()` 加 `sync._inflight`/`_inflightN` 并发保护，同窗口复用同一 Promise。
+- 验证（真机 CDP + 截图）：休息日首页 `h3=今天休息`、`.hb-sess-steps` `display:none`、三格值 `—`；健康页已授权时按钮=`再次同步`，点击后 `已同步·写入 9 天`、`topResumedActivity` 仍是 `MainActivity`（未弹 PermissionsActivity）；并发点也稳定 9 天。版本 0.5.9(14)→**0.5.10(15)**。
+
+**4.3 【0.5.11 修】长按任意按钮弹 `.html` 地址提示**
+
+- **现象**：长按页面按钮，浮出 `https://localhost/xxx.html` 的小菜单/预览。**成因**：页面很多"按钮"其实是 `<a href="xxx.html">` 链接（全站 148 个 `<a>` vs 89 个 `<button>`），Capacitor 用 `https://localhost/`(androidScheme=https) 加载本地 `www` 里的独立 `.html` 文件；Android WebView 默认对链接允许长按弹出上下文菜单显示其 URL，而 `MainActivity` 是默认 `BridgeActivity` 未拦截，CSS 的 `user-select:none`/`touch-callout:none`（`shell.css:52-54`）只能禁文字选择、管不了链接原生菜单。非 bug。
+- **改法**（`android/app/src/main/java/com/wangxin/shilian/MainActivity.java`）：`onCreate` 里取 `getBridge().getWebView()`，`setOnLongClickListener` 返回 true 吞掉长按（仅 `HitTestResult.EDIT_TEXT_TYPE` 输入框放行，保留选词/粘贴），再 `setOnCreateContextMenuListener((v,m,i)->{})` 双保险，任何情况下不弹原生上下文菜单。轻点/滚动不受影响。
+- 版本 0.5.10(15)→**0.5.11(16)**。注意：小米机 adb `input`/`monkey` 注入被 `INJECT_EVENTS` 拦截，**长按无法用脚本模拟**，只能靠用户真机长按确认；已验证 App 启动正常、轻点跳页正常（CDP dispatchTouchEvent 点击 `train-plan.html` 成功导航）。
+
+**5. 构建期修的两个坑**
+
+- `[hidden]` 失效：`.chip{display:inline-flex}` 盖掉了浏览器默认 `[hidden]{display:none}`，导致「刷新」按钮在「本地常用」下照样显示。已在 `design-diet-fitness/app.css` 顶部加 `[hidden] { display: none !important; }`。
+- 静态版本号残留：`about.html` 写死 `0.1.0 / 体验版`，页面脚本跑了才改，水合前会闪旧数字，grep 产物也误判。现由 `tools/build-web.mjs` 在构建期统一替换成 `APP_VER`（读 `build.gradle` 的 `versionName`）。
+
+**验证**：`check_design` custom-food / meal-add / meal-log / exercise-picker 全通过；APK 内 `assets/public` 24 个 html / 516 条目；`about.html` 里 `0.1.0` 出现 0 次、`0.5.4` 出现 7 次；签名证书 SHA-256 仍是 `1f5d138ab7f177231f22529b33aeb88ac4ba1288df32f2412050b99a52b3b3aa`（同一 keystore，覆盖安装不冲突）；`aapt2 dump badging` 确认 `versionCode='9' versionName='0.5.4' minSdkVersion:'26'`。
+
+### 6.5 about / privacy 页文案改写（0.5.1 起，privacy 在 0.5.2）
+
+用户要求把 about 页里所有「自用版 / 改了什么 / 逐项列用途」这类冗余副标题清掉，统一说成「本地版」。
+
+**改的源文件**（`shilian-app/web/pages/about.js` + `design-diet-fitness/about.html`；`.preview` / `www` 是产物，改源文件才不会被构建覆盖）：
+- `about.js`：`heroP` → `'版本 <b>'+VER+'</b> · 本地版'`；`.ab-ver` 的 sub → `'本地版'`、val → `VER + ' <span class="ab-tag">最新</span>'`；`.ab-ver + a.row .sub` → `VER`（去掉「改了什么」）；`.ab-static .sub` → `'本地版'`；更新日志标题 `'本地版 · ' + 年 + ' 月'`；页脚 `'食练 '+VER+' · 本地版<br>'`。
+- `about.html` 删掉四条 `span.sub` 副标题整段：「收什么、存哪、谁能看」「使用范围和免责」「逐项列出用途」「删了就不能恢复」。
+- 删掉 `about.js` 里 `delSub` 那段（内容是「在「我的」页最下面」）。
+- 删掉更新日志第一条 `<li>改成安卓独立应用，不再依赖小程序审核与备案</li>`。更新日志现剩 7 条：数据本地存储 / 系统本地通知 / CSV+JSON 备份 / 目标按基础代谢 / 训练按日历 / 数据页训练分栏 / 当前本机记录数。
+- 页面高 1758 → 1726。
+
+**privacy 页（0.5.2 补上）**：`shilian-app/web/privacy.html` 两处「自用构建」改成「本地版」——第 93 行 `p.pv-meta`（「适用于「食练」安卓应用（本地版）」）与第 176 行 `p.pv-foot`（「本地版，无运营方、无备案号、无客服。」）。0.5.2 包内 `assets/public/privacy.html` 已验「自用」0 次、「本地版」2 次。
+
+
+## 七、踩过的坑（照抄，别再犯）
+
+### 7.1 CSS / 布局
+- `.ed-sheet-panel button` 这种宽泛选择器会把步进器按钮撑满 → 一律写 `.ed-sheet-panel > button`
+- 底部浮层要给固定操作栏留位：`padding-bottom: calc(103px + 10px)`
+- `--color-muted-2` (#8E8E96) 做小字对比度只有 3.1:1，次要文字改用 `--color-muted`
+- 周条里塞训练日名会竖排折行 → 只放「日数字 + 周字 + 圆点」
+- 统计「动作数」别拿 `totalSets` 当 action 数量用
+- 设计稿里 `.rm-mp-head` 的 `nm`/`sub` 是包在 `.grow` 里的上下两行；平铺成 flex 兄弟会把标题挤断行
+- `.ml-chips` 是 `flex-wrap: nowrap`，接真数据多出一个「更早」就顶出屏幕 → 已在 shell.css 改成横向可滑
+
+### 7.2 构建 / 工具
+- PATH 里**没有 npx**；node 在 `C:\Users\hojhz\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe`
+- cap 命令：`node node_modules\@capacitor\cli\bin\capacitor sync android`
+- **`gradle` 的 `signingConfigs` 必须写在 `buildTypes` 前面** —— Groovy DSL 顺序求值，反了报 `Could not get unknown property 'release' for SigningConfig container`
+- Node 里 `spawnSync('gradlew.bat')` 在 Windows 上直接失败（EINVAL）→ 必须走 `cmd /c gradlew.bat ...`
+- pwsh 里 `Get-Content` / `ReadAllBytes` **必须用绝对路径**，相对路径会解析到 workspace 根
+- `look_design` / `preview_page` **不认带 `?tab=` 的路径**；要预览某个 tab 只能临时改默认值再 build，看完改回来
+- 中文在 pwsh 控制台显示乱码是控制台编码问题，文件本身 UTF-8 正常
+
+### 7.3 安卓壳
+- 设计稿的 `.sb`（44px 假状态栏）在真机上必须 `display:none`，否则顶栏被顶到刘海下
+- 底部 tabbar/actionbar 原来硬编码 34px Home 指示条留白 → 换成 `env(safe-area-inset-bottom)`
+- WebView 里 `:active` 有时不触发，可点元素统一 `touch-action: manipulation`
+- Android 8+ 通知必须先 `createChannel`，否则静默丢弃
+- Capacitor 的 `schedule.on.weekday + repeats` 在部分机型会立刻触发一次 → 显式给 `at`（下一次绝对时间）兜底
+
+### 7.4 版本号 / 构建期注入
+- **pwsh 写文件会带 BOM**：`Set-Content` / `Out-File` 默认写 UTF-8 BOM，Gradle 直接报 `Unexpected character: '﻿' @ line 1, column 1`。改 gradle / json 一律用
+  `[System.IO.File]::WriteAllText($p, $t, (New-Object System.Text.UTF8Encoding($false)))`
+- 已经被 BOM 污染的：`[System.IO.File]::ReadAllText($p)` 后 `$t.Substring(1)` 去掉首字符再写回。
+- pwsh 里 `[System.IO.*]` **必须传绝对路径**，相对路径会解析到 workspace 根，报 `DirectoryNotFoundException`。
+- 读取 APK 内容校验：`Add-Type -AssemblyName System.IO.Compression.FileSystem` 之后才能用 `[System.IO.Compression.ZipFile]::OpenRead`，否则 `TypeNotFound`。0.5.0 包内 `assets/public/` 有 22 个 html + 25 个 js，APK 总条目 508。
+- **`Expand-Archive` 不认 `.apk` 后缀**（报「不是支持的存档文件格式」）：先 `Copy-Item dist\xxx.apk $env:TEMP\x.zip` 再展开，0.5.1 解出 `assets/public` 57 个文件。
+- 0.5.8 的 APK 文件 SHA-256：`54DA4E55687C73E8FA395FDE867D2554DA4253744268B13F376550C3C2D22BB7`（0.5.4 是 `FFAB8948B2ABCEE60FD7F46AD718149F00AEDC287856BFB5D650656649FB4E5A`，0.5.3 是 `81C63F338F629E0F39D737B7F580E664F156CB901AB750D995A03E338E0EBA05`，0.5.2 是 `BA50324CBF2CD778B0842D2086116F11FB542D27C2572F6742384FB62CCFFA33`）；签名证书 SHA-256：`1f5d138ab7f177231f22529b33aeb88ac4ba1288df32f2412050b99a52b3b3aa`（同一 keystore，覆盖安装不会冲突）。
+- **验签**（apksigner 不在 PATH，JDK 也要显式给）：
+  ```powershell
+  $jdk='D:\shilian-build\toolchain\jdk-21.0.13.1+2'; $env:JAVA_HOME=$jdk; $env:PATH="$jdk\bin;$env:PATH"
+  & 'D:\shilian-build\toolchain\android-sdk\build-tools\35.0.0\apksigner.bat' verify --print-certs 'dist\食练-0.5.3-release.apk'
+  ```
+  注意 `verify` 会以 exit code 1 结束并打一堆 `META-INF/... not protected by signature` 的 WARNING —— 那是 Gradle 打包的正常产物，不是签名失败。看 `Signer #1 certificate DN` 有没有打出来就够了（应为 `CN=Wang Xinxing, OU=Personal, O=Shilian, L=Langfang, ST=Hebei, C=CN`）。
+- **查包名/版本/应用名**：`aapt2.exe dump badging dist\xxx.apk`，同样在 `build-tools\35.0.0\` 下。
+- **本机 `adb devices` 一直是空的**（手机没插 / 没开 USB 调试），所以所有真机项都还没验过，别在文档里写成「已验证」。

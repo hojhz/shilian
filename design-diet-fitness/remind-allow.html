@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>怎么收到提醒 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .ra-page { padding-bottom: 140px; }
+
+  .ra-lead { margin: 2px 0 20px; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.7; }
+
+  .ra-opt { border-radius: var(--radius-md); box-shadow: var(--shadow-sm); background: var(--color-surface); overflow: hidden; }
+  .ra-opt + .ra-opt { margin-top: 12px; }
+  .ra-opt-hd { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 0; }
+  .ra-opt-hd .ic-wrap {
+    flex: none; width: 34px; height: 34px; border-radius: var(--radius-sm);
+    background: var(--color-surface-2); display: flex; align-items: center; justify-content: center;
+    color: var(--color-text);
+  }
+  .ra-opt-hd .ic-wrap .icon { width: 19px; height: 19px; }
+  .ra-opt-hd .grow { flex: 1; min-width: 0; }
+  .ra-opt-hd .nm { display: block; font-size: var(--text-md); font-weight: 600; }
+  .ra-opt-hd .sub { display: block; margin-top: 3px; font-size: var(--text-xs); color: var(--color-muted); }
+  .ra-tag {
+    flex: none; align-self: flex-start; margin-top: 2px;
+    font-size: var(--text-xs); color: var(--color-success-ink);
+    padding: 2px 8px; border-radius: var(--radius-full); background: var(--color-surface-2);
+  }
+  .ra-body { padding: 12px 16px 0; }
+  .ra-li {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: var(--text-sm); color: var(--color-text); line-height: 1.6; padding: 3px 0;
+  }
+  .ra-li .icon { flex: none; width: 15px; height: 15px; margin-top: 3px; color: var(--color-muted); }
+  .ra-li .icon.ok { color: var(--color-success-ink); }
+  .ra-foot { padding: 14px 16px 16px; }
+  .ra-fine { margin-top: 10px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.6; }
+
+  .ra-quote {
+    margin: 12px 16px 0; padding: 12px 14px;
+    border-left: 2px solid var(--color-line-strong); background: var(--color-surface-2);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .ra-quote .q-t { font-size: var(--text-xs); color: var(--color-muted); }
+  .ra-quote .q-b { margin-top: 5px; font-size: var(--text-sm); color: var(--color-text); line-height: 1.6; }
+
+  .ra-note { margin-top: 20px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.7; }
+</style>
+</head>
+<body>
+<c-mp-top title="怎么收到提醒" back="remind.html" />
+
+<main class="mp-page ra-page">
+  <p class="ra-lead">微信里能推消息的就两条路，第三条是兜底。选了随时能换，不会丢已有的记录。</p>
+
+  <div class="ra-opt">
+    <div class="ra-opt-hd">
+      <span class="ic-wrap"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-flame-outline"/></svg></span>
+      <span class="grow"><span class="nm">关注食练服务号</span><span class="sub">一次关注，长期都收得到</span></span>
+      <span class="ra-tag">推荐</span>
+    </div>
+    <div class="ra-body">
+      <div class="ra-li"><svg class="icon ok" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>饭点、训练前、每周汇总都能推</div>
+      <div class="ra-li"><svg class="icon ok" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>不用每次点「允许」，也不占订阅次数</div>
+      <div class="ra-li"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg>一周最多 8 条，不发广告和活动</div>
+    </div>
+    <div class="ra-quote">
+      <div class="q-t">会话里长这样</div>
+      <p class="q-b">该记午餐了 · 早餐 320 kcal，午餐还没记，今天可用 1,024 kcal</p>
+    </div>
+    <div class="ra-foot">
+      <a class="cta" href="remind-follow.html">关注并开启</a>
+      <p class="ra-fine">关注后想关，在服务号里发「关提醒」就行，不用回小程序。</p>
+    </div>
+  </div>
+
+  <div class="ra-opt">
+    <div class="ra-opt-hd">
+      <span class="ic-wrap"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-clock-outline"/></svg></span>
+      <span class="grow"><span class="nm">小程序订阅消息</span><span class="sub">不用关注，但每次都要点一下</span></span>
+    </div>
+    <div class="ra-body">
+      <div class="ra-li"><svg class="icon ok" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>记完一餐顺手点「允许」，能接上下一条</div>
+      <div class="ra-li"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg>一次授权只能推一条，忘了点就断</div>
+      <div class="ra-li"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg>没关注服务号时，每周汇总发不出来</div>
+    </div>
+    <div class="ra-foot">
+      <a class="ghost" href="remind.html">只用这个</a>
+    </div>
+  </div>
+
+  <div class="ra-opt">
+    <div class="ra-opt-hd">
+      <span class="ic-wrap"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-calendar-outline"/></svg></span>
+      <span class="grow"><span class="nm">加进手机日历</span><span class="sub">完全离线，最不容易漏</span></span>
+    </div>
+    <div class="ra-body">
+      <div class="ra-li"><svg class="icon ok" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>按你的饭点生成重复日程，响铃由系统管</div>
+      <div class="ra-li"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg>只能提醒，点开是日历不是记录页</div>
+    </div>
+    <div class="ra-foot">
+      <a class="ghost" href="remind-ics.html">导出日程</a>
+    </div>
+  </div>
+
+  <p class="ra-note">三条可以同时开。提醒时间改在哪条路上都一样，改一次全部生效。</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<meta name="dsh-states" content="sheet:调整组数与重量">
+<title>训练日 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .td-state { font-size: var(--text-xs); color: var(--color-muted); }
+  .ed-week button.is-busy { color: var(--color-muted); border-style: dashed; background: var(--color-bg); }
+  .ed-week button.is-busy[aria-pressed="true"] { color: var(--color-primary-ink); }
+
+  .td-ex .ed-op .icon { width: 18px; height: 18px; }
+  .td-ex .td-k { flex: none; font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .td-ex .td-prog { color: var(--color-accent); }
+
+  .td-empty { padding: 22px 16px; text-align: center; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.6; }
+
+  /* 开关 */
+  .ed-switch {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; min-height: 60px; border-bottom: 1px solid var(--color-line);
+  }
+  .ed-switch .grow { flex: 1; min-width: 0; }
+  .ed-switch .nm { display: block; font-size: var(--text-md); }
+  .ed-switch .sub { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.45; }
+  .ed-switch input {
+    appearance: none; -webkit-appearance: none; flex: none; position: relative; cursor: pointer;
+    width: 48px; height: 28px; margin: 0; border-radius: var(--radius-full);
+    background: var(--color-line-strong); transition: background var(--dur) var(--ease);
+  }
+  .ed-switch input::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px;
+    border-radius: var(--radius-full); background: #FFFFFF; box-shadow: var(--shadow-sm);
+    transition: transform var(--dur) var(--ease);
+  }
+  .ed-switch input:checked { background: var(--color-accent); }
+  .ed-switch input:checked::after { transform: translateX(20px); }
+  .ed-switch input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  .td-sheet-steps { padding: 4px 16px 10px; }
+</style>
+</head>
+<body>
+<c-mp-top title="训练日" back="train-edit.html" />
+
+<main class="mp-page ed-page">
+  <div class="rows">
+    <label class="ed-name">
+      <span class="ed-lbl">训练日名</span>
+      <input type="text" id="tdName" value="" maxlength="16" aria-label="训练日名" placeholder="例如 上肢推 · 卧推日">
+    </label>
+  </div>
+
+  <div class="ed-block">
+    <div class="ed-block-head"><h2>练哪天</h2><span id="tdWdHint">周二</span></div>
+    <div class="ed-week" id="tdWeek"></div>
+    <p class="ed-warn" id="tdBusy" hidden>这天已经被别的训练日占了，选它会把两天的顺序换过来。</p>
+  </div>
+
+  <div class="ed-block">
+    <div class="ed-block-head"><h2>动作清单</h2><span id="tdStat">0 个动作</span></div>
+    <div class="rows" id="tdEx"></div>
+    <a class="ed-add" href="#" id="tdAdd">
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg>
+      添加动作
+    </a>
+  </div>
+
+  <p class="ed-note">组数和重量按你现在的能力填，往上加重量交给「渐进」——每次练完只要最后一组做满了次数，下次就会自动加 2.5 kg。</p>
+</main>
+
+<div class="mp-actionbar">
+  <a class="cta" href="train-edit.html" id="tdDone">这个训练日排好了</a>
+</div>
+
+<div class="ed-sheet" id="tdSheet" data-open="false" role="dialog" aria-label="动作设置">
+  <div class="ed-sheet-bd" data-close></div>
+  <div class="ed-sheet-panel">
+    <p class="ed-sheet-t" id="tdSheetT">动作</p>
+    <div class="td-sheet-steps">
+      <div class="ed-set-row">
+        <span class="ed-fl">组数</span>
+        <button type="button" data-step="sets" data-dir="-1" aria-label="减少组数"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg></button>
+        <span class="ed-val" id="tdSets">4<small>组</small></span>
+        <button type="button" data-step="sets" data-dir="1" aria-label="增加组数"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg></button>
+      </div>
+      <div class="ed-set-row">
+        <span class="ed-fl">次数</span>
+        <button type="button" data-step="reps" data-dir="-1" aria-label="减少次数"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg></button>
+        <span class="ed-val" id="tdReps">8<small>次</small></span>
+        <button type="button" data-step="reps" data-dir="1" aria-label="增加次数"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg></button>
+      </div>
+      <div class="ed-set-row">
+        <span class="ed-fl">重量</span>
+        <button type="button" data-step="kg" data-dir="-1" aria-label="减少重量"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg></button>
+        <span class="ed-val" id="tdKg">40<small>kg</small></span>
+        <button type="button" data-step="kg" data-dir="1" aria-label="增加重量"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg></button>
+      </div>
+    </div>
+
+    <label class="ed-switch">
+      <span class="grow"><span class="nm">渐进加重</span><span class="sub">做完目标次数，下次自动 +2.5 kg</span></span>
+      <input type="checkbox" id="tdProg" aria-label="渐进加重">
+    </label>
+
+    <button type="button" data-op="up">上移一位</button>
+    <button type="button" data-op="down">下移一位</button>
+    <button type="button" data-op="swap">换一个动作</button>
+    <button type="button" class="is-danger" data-op="del">从这天删掉</button>
+    <button type="button" class="is-cancel" data-close>完成</button>
+  </div>
+</div>
+
+<script src="plan-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = PLAN.load();
+  var qs = new URLSearchParams(location.search);
+  var id = qs.get('d');
+  var di = D.days.findIndex(function (d) { return d.id === id; });
+  if (di < 0) di = 0;
+  var day = D.days[di];
+  var cur = -1;
+  var $ = function (n) { return document.getElementById(n); };
+
+  function persist() { PLAN.save(D); }
+
+  function render() {
+    $('tdName').value = day.nm;
+
+    var wk = $('tdWeek');
+    wk.innerHTML = '';
+    var used = {};
+    D.days.forEach(function (d, i) { if (i !== di && d.wd != null) used[d.wd] = i; });
+    for (var i = 0; i < 7; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.wd = i;
+      b.setAttribute('aria-pressed', day.wd === i ? 'true' : 'false');
+      b.innerHTML = PLAN.WD[i].slice(1) + '<small>' + (used[i] != null ? '已占' : '空') + '</small>';
+      if (used[i] != null) b.classList.add('is-busy');
+      wk.appendChild(b);
+    }
+    $('tdWdHint').textContent = day.wd != null ? PLAN.WD[day.wd] : '还没选';
+
+    var box = $('tdEx');
+    box.innerHTML = '';
+    if (!day.ex.length) {
+      box.innerHTML = '<p class="td-empty">这天还没排动作。<br>点下面「添加动作」从动作库挑。</p>';
+    }
+    day.ex.forEach(function (e, i) {
+      var m = PLAN.ex(e.id);
+      var r = document.createElement('div');
+      r.className = 'ed-row';
+      r.innerHTML =
+        '<span class="ed-no">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="grow"><span class="nm"></span><span class="sub"></span></span>' +
+        '<button class="ed-op" type="button" aria-label="设置" data-i="' + i + '">' +
+          '<svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-pencil-outline"/></svg>' +
+        '</button>';
+      r.querySelector('.nm').textContent = m.nm;
+      r.querySelector('.sub').innerHTML =
+        e.sets + ' 组 × ' + e.reps + ' 次 · ' + e.kg + ' kg · ' + m.mg +
+        (e.prog ? ' · <span class="td-prog">渐进</span>' : '');
+      r.querySelector('.ed-op').addEventListener('click', function () { openSheet(i); });
+      box.appendChild(r);
+    });
+
+    $('tdStat').textContent = day.ex.length + ' 个动作 · ' + PLAN.totalSets(day) + ' 组 · ' +
+      PLAN.minutes(day) + ' 分钟';
+
+    $('tdAdd').href = 'exercise-picker.html?d=' + encodeURIComponent(day.id);
+
+    /* 被占用的日子提示 */
+    var conflict = day.wd != null && used[day.wd] != null;
+    var warn = $('tdBusy');
+    warn.hidden = !conflict;
+    if (conflict) warn.textContent = PLAN.WD[day.wd] + '已经排了「' + D.days[used[day.wd]].nm + '」，选别的日子更清楚。';
+
+    persist();
+  }
+
+  $('tdWeek').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-wd]');
+    if (!b) return;
+    var wd = +b.dataset.wd;
+    var other = D.days.findIndex(function (d, i) { return i !== di && d.wd === wd; });
+    if (other >= 0) {
+      /* 交换，避免两天撞在同一天 */
+      D.days[other].wd = day.wd;
+      toast('和「' + D.days[other].nm + '」换了日子');
+    }
+    day.wd = wd;
+    render();
+  });
+
+  $('tdName').addEventListener('input', function () {
+    day.nm = this.value.trim() || '未命名训练日';
+    persist();
+  });
+
+  function openSheet(i) {
+    cur = i;
+    var e = day.ex[i], m = PLAN.ex(e.id);
+    $('tdSheetT').textContent = (i + 1) + ' · ' + m.nm + '（' + m.eq + '）';
+    $('tdSets').innerHTML = e.sets + '<small>组</small>';
+    $('tdReps').innerHTML = e.reps + '<small>次</small>';
+    $('tdKg').innerHTML = e.kg + '<small>kg</small>';
+    $('tdProg').checked = !!e.prog;
+    $('tdSheet').querySelector('[data-op="up"]').disabled = i === 0;
+    $('tdSheet').querySelector('[data-op="down"]').disabled = i === day.ex.length - 1;
+    $('tdSheet').setAttribute('data-open', 'true');
+  }
+
+  function closeSheet() { $('tdSheet').setAttribute('data-open', 'false'); }
+
+  function step(field, dir) {
+    var e = day.ex[cur], m = PLAN.ex(e.id);
+    if (field === 'sets') e.sets = Math.min(10, Math.max(1, e.sets + dir));
+    if (field === 'reps') e.reps = Math.min(30, Math.max(1, e.reps + (dir > 0 ? (e.reps >= 12 ? 2 : 1) : -(e.reps > 12 ? 2 : 1))));
+    if (field === 'kg') {
+      var unit = m.eq === '哑铃' || m.eq === '自重' ? 2 : 2.5;
+      e.kg = Math.max(0, Math.round((e.kg + dir * unit) * 10) / 10);
+    }
+    $('tdSets').innerHTML = e.sets + '<small>组</small>';
+    $('tdReps').innerHTML = e.reps + '<small>次</small>';
+    $('tdKg').innerHTML = e.kg + '<small>kg</small>';
+  }
+
+  $('tdSheet').addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]') || e.target.classList.contains('ed-sheet-bd')) { closeSheet(); render(); return; }
+    var st = e.target.closest('button[data-step]');
+    if (st) { step(st.dataset.step, +st.dataset.dir); return; }
+    var b = e.target.closest('button[data-op]');
+    if (!b || b.disabled) return;
+    var op = b.dataset.op, curEx = day.ex[cur];
+    if (op === 'up') { day.ex.splice(cur - 1, 0, day.ex.splice(cur, 1)[0]); }
+    if (op === 'down') { day.ex.splice(cur + 1, 0, day.ex.splice(cur, 1)[0]); }
+    if (op === 'del') { day.ex.splice(cur, 1); toast('已从这天删掉'); }
+    if (op === 'swap') { location.href = 'exercise-picker.html?d=' + encodeURIComponent(day.id) + '&swap=' + cur; return; }
+    closeSheet();
+    render();
+  });
+
+  $('tdProg').addEventListener('change', function () {
+    day.ex[cur].prog = this.checked;
+    persist();
+    if (this.checked) toast('已开启渐进，下次开始加重量');
+  });
+
+  $('tdDone').addEventListener('click', function () { persist(); });
+
+  render();
+  if (document.documentElement.dataset.state === 'sheet' && day.ex.length) openSheet(0);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) render(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>单位与偏好 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .pf-page { padding-bottom: 132px; }
+
+  .pf-lead { margin: 2px 0 16px; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.7; }
+
+  .pf-item {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 62px; padding: 10px 16px; border-bottom: 1px solid var(--color-line);
+  }
+  .pf-item:last-child { border-bottom: 0; }
+  .pf-item .grow { flex: 1; min-width: 0; }
+  .pf-item .nm { display: block; font-size: var(--text-md); }
+  .pf-item .sub { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.45; }
+  .pf-item .seg { flex: none; width: 148px; padding: 2px; gap: 2px; }
+  .pf-item .seg button { min-height: 44px; padding: 0 4px; font-size: var(--text-sm); }
+  .pf-item .val { flex: none; font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+
+  .pf-preview { margin-top: 20px; padding: 16px; }
+  .pf-preview .k { font-size: var(--text-xs); color: var(--color-muted); letter-spacing: .02em; }
+  .pf-preview .pf-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .pf-preview .pf-row:first-of-type { margin-top: 12px; }
+  .pf-preview .pf-row span { font-size: var(--text-sm); color: var(--color-muted); }
+  .pf-preview .pf-row b {
+    font-size: var(--text-lg); font-weight: 600; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums; text-align: right;
+  }
+  .pf-preview .pf-row b small { font-size: var(--text-xs); font-weight: 400; color: var(--color-muted); margin-left: 2px; }
+
+  .pf-note { margin-top: 14px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.75; }
+</style>
+</head>
+<body>
+<c-mp-top title="单位与偏好" back="me.html" />
+
+<main class="mp-page pf-page">
+  <p class="pf-lead">只改显示方式，不动已经记下的数据。换回原来的单位，数字一模一样。</p>
+
+  <div class="rows">
+    <div class="pf-item">
+      <span class="grow"><span class="nm">计量制式</span><span class="sub">一键切换整套单位</span></span>
+      <div class="seg" role="tablist" aria-label="计量制式">
+        <button type="button" role="tab" aria-selected="true" data-group="system" data-val="metric">公制</button>
+        <button type="button" role="tab" aria-selected="false" data-group="system" data-val="imperial">英制</button>
+      </div>
+    </div>
+
+    <div class="pf-item">
+      <span class="grow"><span class="nm">体重</span><span class="sub">称重和趋势都按这个</span></span>
+      <div class="seg" role="tablist" aria-label="体重单位">
+        <button type="button" role="tab" aria-selected="true" data-group="weight" data-val="kg">公斤</button>
+        <button type="button" role="tab" aria-selected="false" data-group="weight" data-val="jin">斤</button>
+        <button type="button" role="tab" aria-selected="false" data-group="weight" data-val="lb">磅</button>
+      </div>
+    </div>
+
+    <div class="pf-item">
+      <span class="grow"><span class="nm">能量</span><span class="sub">热量预算、食物库、报告</span></span>
+      <div class="seg" role="tablist" aria-label="能量单位">
+        <button type="button" role="tab" aria-selected="true" data-group="energy" data-val="kcal">千卡</button>
+        <button type="button" role="tab" aria-selected="false" data-group="energy" data-val="kj">千焦</button>
+      </div>
+    </div>
+
+    <div class="pf-item">
+      <span class="grow"><span class="nm">一周从哪天开始</span><span class="sub">影响周报和训练周条</span></span>
+      <div class="seg" role="tablist" aria-label="周起始日">
+        <button type="button" role="tab" aria-selected="true" data-group="week" data-val="mon">周一</button>
+        <button type="button" role="tab" aria-selected="false" data-group="week" data-val="sun">周日</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="card pf-preview" aria-live="polite">
+    <div class="k">切换后长这样</div>
+    <div class="pf-row"><span>当前体重</span><b id="pvWeight">76.4<small>kg</small></b></div>
+    <div class="pf-row"><span>每日热量</span><b id="pvKcal">1,800<small>kcal</small></b></div>
+    <div class="pf-row"><span>今日剩余</span><b id="pvLeft">1,024<small>kcal</small></b></div>
+  </section>
+
+  <p class="pf-note">食物库里每 100 克的热量是按千卡记的，选千焦只是把显示乘 4.184，四舍五入到整数。健身房里说的「大卡」「卡路里」都是千卡。</p>
+</main>
+
+<div class="mp-actionbar">
+  <a class="cta" href="me.html">保存</a>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var S = { system: 'metric', weight: 'kg', energy: 'kcal', week: 'mon' };
+
+  /* 千位固定带逗号，不做开关 */
+  function fmt(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function render() {
+    document.documentElement.dataset.system = S.system;
+    var wKg = 76.4;
+    var wTxt, wU;
+    if (S.weight === 'lb') { wTxt = (wKg * 2.20462).toFixed(1); wU = 'lb'; }
+    else if (S.weight === 'jin') { wTxt = (wKg * 2).toFixed(1); wU = '斤'; }
+    else { wTxt = wKg.toFixed(1); wU = 'kg'; }
+
+    var kcal = 1800, left = 1024;
+    var kTxt, kU, lTxt;
+    if (S.energy === 'kj') {
+      kTxt = fmt(Math.round(kcal * 4.184)); kU = 'kJ'; lTxt = fmt(Math.round(left * 4.184));
+    } else {
+      kTxt = fmt(kcal); kU = 'kcal'; lTxt = fmt(left);
+    }
+
+    document.getElementById('pvWeight').innerHTML = wTxt + '<small>' + wU + '</small>';
+    document.getElementById('pvKcal').innerHTML = kTxt + '<small>' + kU + '</small>';
+    document.getElementById('pvLeft').innerHTML = lTxt + '<small>' + kU + '</small>';
+
+    document.querySelectorAll('.seg button').forEach(function (b) {
+      b.setAttribute('aria-selected', S[b.dataset.group] === b.dataset.val ? 'true' : 'false');
+    });
+  }
+
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S[b.dataset.group] = b.dataset.val;
+      /* 制式和体重单位联动：切英制自动换磅，切回公制从磅回到公斤 */
+      if (b.dataset.group === 'system') {
+        if (b.dataset.val === 'imperial') S.weight = 'lb';
+        else if (S.weight === 'lb') S.weight = 'kg';
+      }
+      /* 反向：手动选磅就把制式切到英制 */
+      if (b.dataset.group === 'weight' && b.dataset.val === 'lb') S.system = 'imperial';
+      if (b.dataset.group === 'weight' && b.dataset.val !== 'lb') S.system = 'metric';
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

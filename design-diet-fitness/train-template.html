@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>计划库 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .tpl-intro { margin: 4px 0 16px; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.65; }
+  .tpl-chips { margin-bottom: 4px; }
+  .tpl-n { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+
+  .tpl-list { background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .tpl-item { padding: 15px 16px 14px; border-bottom: 1px solid var(--color-line); }
+  .tpl-item:last-child { border-bottom: 0; }
+  .tpl-head { display: flex; align-items: baseline; gap: 8px; }
+  .tpl-head h3 { flex: 1; min-width: 0; font-size: var(--text-md); font-weight: 600; letter-spacing: -.01em; }
+  .tpl-tag {
+    flex: none; font-size: var(--text-xs); color: var(--color-muted);
+    padding: 2px 7px; border-radius: var(--radius-full); background: var(--color-surface-2);
+  }
+  .tpl-desc { margin-top: 5px; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.6; }
+  .tpl-meta {
+    margin-top: 9px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0;
+    font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums;
+  }
+  .tpl-meta span + span::before { content: "·"; margin: 0 6px; color: var(--color-line-strong); }
+  .tpl-foot { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tpl-days { font-size: var(--text-xs); color: var(--color-muted); }
+  .tpl-apply {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 44px; min-width: 88px; padding: 0 16px; margin: -8px -8px -8px 0;
+    border-radius: var(--radius-full); border: 1px solid var(--color-line-strong);
+    font-size: var(--text-sm); color: var(--color-text); text-decoration: none;
+  }
+  .tpl-apply:active { background: var(--color-surface-2); }
+  .tpl-apply .icon { width: 16px; height: 16px; }
+  .tpl-item.is-on .tpl-apply { border-color: transparent; color: var(--color-success-ink); pointer-events: none; }
+
+  .tpl-custom {
+    display: flex; align-items: center; gap: 12px; margin-top: 12px;
+    padding: 14px 16px; min-height: 60px; text-decoration: none; color: var(--color-text);
+    background: var(--color-surface); border-radius: var(--radius-md);
+    border: 1px dashed var(--color-line-strong);
+  }
+  .tpl-custom .icon { width: 20px; height: 20px; flex: none; color: var(--color-muted); }
+  .tpl-custom .grow { flex: 1; min-width: 0; }
+  .tpl-custom .nm { display: block; font-size: var(--text-md); }
+  .tpl-custom .sub { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); }
+  .tpl-custom:active { background: var(--color-surface-2); }
+
+  .tpl-note { margin-top: 18px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.7; }
+</style>
+</head>
+<body>
+<c-mp-top title="计划库" back="train-plan.html" />
+
+<main class="mp-page">
+  <p class="tpl-intro">按动作模式分组，比全身训练更容易往上加重量。套用后动作和组数都能再改。</p>
+
+  <div class="chips tpl-chips">
+    <a class="chip" href="train-template.html" aria-selected="true">全部</a>
+    <a class="chip" href="train-template.html" aria-selected="false">三分化</a>
+    <a class="chip" href="train-template.html" aria-selected="false">四分化</a>
+    <a class="chip" href="train-edit.html" aria-selected="false">我的</a>
+  </div>
+
+  <div class="sec"><h2>三分化</h2><span class="tpl-n">3 套</span></div>
+  <div class="tpl-list">
+    <article class="tpl-item is-on">
+      <div class="tpl-head"><h3>推拉腿 PPL</h3><span class="tpl-tag">新手</span></div>
+      <p class="tpl-desc">拉日练背和二头；推日练胸、肩、三头；腿日练整个下半身。练完一个部位，下次再轮到时已经歇够了。</p>
+      <div class="tpl-meta"><span>每周 3 练</span><span>每次 45–55 分</span><span>每肌群 5–9 组</span></div>
+      <div class="tpl-foot">
+        <span class="tpl-days">推 · 拉 · 腿 三天循环</span>
+        <a class="tpl-apply" href="train-plan.html" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>使用中</a>
+      </div>
+    </article>
+
+    <article class="tpl-item">
+      <div class="tpl-head"><h3>推拉腿 PPL ×2</h3><span class="tpl-tag">进阶</span></div>
+      <p class="tpl-desc">一周把推、拉、腿跑两遍，中间插一天休息。同一个大肌群一周练 12–20 组，适合已经练了半年以上的人。</p>
+      <div class="tpl-meta"><span>每周 6 练</span><span>每次 50–60 分</span><span>每肌群 2 次</span></div>
+      <div class="tpl-foot">
+        <span class="tpl-days">推 · 拉 · 腿 · 推 · 拉 · 腿</span>
+        <a class="tpl-apply" href="train-plan.html">套用</a>
+      </div>
+    </article>
+
+    <article class="tpl-item">
+      <div class="tpl-head"><h3>减脂三分化</h3><span class="tpl-tag">热量缺口期</span></div>
+      <p class="tpl-desc">力量 30 分钟保住肌肉，后面接 20 分钟坡度走或单车。练完不额外加有氧，第二天不至于腿软。</p>
+      <div class="tpl-meta"><span>每周 3 练</span><span>每次 50 分</span><span>力量 + 有氧</span></div>
+      <div class="tpl-foot">
+        <span class="tpl-days">上肢 · 下肢 · 全身</span>
+        <a class="tpl-apply" href="train-plan.html">套用</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="sec"><h2>四分化</h2><span class="tpl-n">2 套</span></div>
+  <div class="tpl-list">
+    <article class="tpl-item">
+      <div class="tpl-head"><h3>上下肢分化 4 练</h3><span class="tpl-tag">中阶</span></div>
+      <p class="tpl-desc">周一上肢 A、周二下肢 A、周四上肢 B、周五下肢 B。每个大肌群一周练两次，单次时间又不至于太长。</p>
+      <div class="tpl-meta"><span>每周 4 练</span><span>每次 40–50 分</span><span>每周 60 组</span></div>
+      <div class="tpl-foot">
+        <span class="tpl-days">上肢 A · 下肢 A · 上肢 B · 下肢 B</span>
+        <a class="tpl-apply" href="train-plan.html">套用</a>
+      </div>
+    </article>
+
+    <article class="tpl-item">
+      <div class="tpl-head"><h3>上下肢加重版</h3><span class="tpl-tag">进阶</span></div>
+      <p class="tpl-desc">同样是四天，上肢日补一组肩背、下肢日补臀腿，一周 75 组。四天别连着排，中间至少歇一天。</p>
+      <div class="tpl-meta"><span>每周 4 练</span><span>每次 45–55 分</span><span>每周 75 组</span></div>
+      <div class="tpl-foot">
+        <span class="tpl-days">上肢 A · 下肢 A · 上肢 B · 下肢 B</span>
+        <a class="tpl-apply" href="train-plan.html">套用</a>
+      </div>
+    </article>
+  </div>
+
+  <a class="tpl-custom" href="train-edit.html" id="tplCustom">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg>
+    <span class="grow"><span class="nm" id="tplCustomNm">自定义计划</span><span class="sub" id="tplCustomSub">自己排训练日、动作和组数</span></span>
+    <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
+  </a>
+
+  <p class="tpl-note">组数按「直接练到的肌群算 1 组」计，热身组不算。套用不会覆盖你已有的训练记录。</p>
+</main>
+
+<script src="plan-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = PLAN.load();
+  var planned = D.days.reduce(function (s, d) { return s + d.ex.length; }, 0);
+  if (planned) {
+    document.getElementById('tplCustomNm').textContent = '自定义计划 · ' + D.nm;
+    document.getElementById('tplCustomSub').textContent =
+      '每周 ' + D.days.length + ' 天 · ' + planned + ' 个动作 · 点开继续改';
+  }
+})();
+</script>
+</body>
+</html>

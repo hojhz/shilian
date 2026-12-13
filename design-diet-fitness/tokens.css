@@ -1,0 +1,91 @@
+/* 食练 · 设计变量（方向 B · 极简白） */
+:root {
+  /* 颜色 */
+  --color-bg: #FAFAF9;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F4F4F5;
+  --color-text: #18181B;
+  --color-muted: #6B6B73;
+  --color-muted-2: #8E8E96;
+  --color-line: #E4E4E7;
+  --color-line-strong: #D4D4D8;
+  --color-primary: #18181B;
+  --color-primary-ink: #FFFFFF;
+  --color-accent: #2563EB;
+  --color-accent-soft: rgba(37, 99, 235, .07);
+  --color-primary-soft: rgba(24, 24, 27, .05);
+  --color-success: #16A34A;
+  --color-success-ink: #15803D;
+  --color-warning: #B45309;
+  --color-danger: #DC2626;
+  --color-danger-ink: #B91C1C;
+  --color-danger-soft: rgba(220, 38, 38, .07);
+  --color-line-subtle: rgba(24, 24, 27, .06);
+
+  /* 字体 */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* 字阶：11 / 13 / 15 / 17 / 20 / 28 / 44 */
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --text-3xl: 44px;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, .06);
+  --shadow-md: 0 4px 12px rgba(24, 24, 27, .07), 0 12px 32px rgba(24, 24, 27, .06);
+  --shadow-lg: 0 2px 6px rgba(24, 24, 27, .05), 0 24px 56px -12px rgba(24, 24, 27, .18);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, .6);
+
+  /* 动效 */
+  --dur-fast: 110ms;
+  --dur: 200ms;
+  --dur-sheet: 320ms;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-sheet: cubic-bezier(.32, .72, 0, 1);
+}
+
+[data-theme="dark"] {
+  --color-bg: #111113;
+  --color-surface: #1A1A1D;
+  --color-surface-2: #232326;
+  --color-text: #F4F4F5;
+  --color-muted: #A1A1AA;
+  --color-muted-2: #85858E;
+  --color-line: #2B2B30;
+  --color-line-strong: #3D3D44;
+  --color-primary: #F4F4F5;
+  --color-primary-ink: #111113;
+  --color-accent: #60A5FA;
+  --color-success-ink: #4ADE80;
+  --color-danger-ink: #F87171;
+  --color-accent-soft: rgba(96, 165, 250, .12);
+  --color-primary-soft: rgba(255, 255, 255, .06);
+  --color-line-subtle: rgba(255, 255, 255, .08);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, .28);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-sheet: 0ms; }
+}

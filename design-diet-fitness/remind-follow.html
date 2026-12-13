@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>关注服务号 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .rf-page { padding-bottom: 148px; }
+
+  .rf-lead { margin: 2px 0 18px; font-size: var(--text-sm); color: var(--color-muted); line-height: 1.7; }
+
+  /* 公众号资料卡 */
+  .rf-card { background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); padding: 20px 16px 16px; }
+  .rf-top { display: flex; align-items: center; gap: 12px; }
+  .rf-ava {
+    flex: none; width: 48px; height: 48px; border-radius: var(--radius-sm);
+    background: var(--color-primary); color: var(--color-primary-ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rf-ava .icon { width: 26px; height: 26px; }
+  .rf-top .grow { flex: 1; min-width: 0; }
+  .rf-top .nm { display: block; font-size: var(--text-lg); font-weight: 600; }
+  .rf-top .id { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .rf-desc { margin-top: 12px; font-size: var(--text-sm); color: var(--color-text); line-height: 1.65; }
+
+  .rf-stats { display: flex; gap: 0; margin-top: 14px; border-top: 1px solid var(--color-line); padding-top: 12px; }
+  .rf-stat { flex: 1; text-align: center; }
+  .rf-stat + .rf-stat { border-left: 1px solid var(--color-line); }
+  .rf-stat b { display: block; font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rf-stat span { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); }
+
+  /* 授权条 */
+  .rf-perm { margin-top: 12px; }
+  .rf-perm li {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 0; font-size: var(--text-sm); line-height: 1.6; color: var(--color-text);
+    list-style: none;
+  }
+  .rf-perm ul { margin: 0; padding: 0; }
+  .rf-perm .icon { flex: none; width: 15px; height: 15px; margin-top: 4px; color: var(--color-success-ink); }
+  .rf-perm .icon.no { color: var(--color-muted); }
+  .rf-perm li span { flex: 1; min-width: 0; }
+
+  .rf-note { margin-top: 16px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.7; }
+  .rf-note a { color: var(--color-accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<c-mp-top title="关注服务号" back="remind.html" />
+
+<main class="mp-page rf-page">
+  <p class="rf-lead">关注之后，到点的提醒由公众号推给你。不用每次点「允许」，也不会因为忘了点就断掉。</p>
+
+  <div class="rf-card">
+    <div class="rf-top">
+      <span class="rf-ava"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-flame-outline"/></svg></span>
+      <span class="grow">
+        <span class="nm">食练</span>
+        <span class="id">微信号 shilian-app</span>
+      </span>
+    </div>
+    <p class="rf-desc">吃饭和训练的记录工具。提醒只在你自己设的时间发，一天最多 3 条，一周一条汇总。</p>
+    <div class="rf-stats">
+      <div class="rf-stat"><b>8</b><span>每周上限</span></div>
+      <div class="rf-stat"><b>3</b><span>每天上限</span></div>
+      <div class="rf-stat"><b>0</b><span>广告条数</span></div>
+    </div>
+  </div>
+
+  <div class="sec"><h2>关注后会</h2></div>
+  <div class="rows rf-perm">
+    <ul style="padding:0 16px">
+      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg><span>按你设的饭点、训练日推提醒，点开直达记录页</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg><span>周日晚上发一条这周的热量、训练、体重汇总</span></li>
+      <li><svg class="icon no" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg><span>不读你的通讯录、位置和相册，也不需要手机号</span></li>
+      <li><svg class="icon no" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg><span>不发活动、不拉群、不推课程，退订就是发一句「关提醒」</span></li>
+    </ul>
+  </div>
+
+  <p class="rf-note">在微信里搜「食练」也能关注。关注完回到这页点下面的按钮，提醒才会真的排上。<a href="remind-preview.html">先看看会推什么</a></p>
+</main>
+
+<div class="mp-actionbar">
+  <a class="cta" href="remind.html?followed=1">我关注好了</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>记录一餐 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .ma-page { padding-bottom: 128px; }
+  .ma-seg { margin-bottom: 18px; }
+
+  .ma-photo { margin-bottom: 22px; }
+  .ma-shot[hidden], .ma-pic[hidden] { display: none; }
+  .ma-shot {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; height: 150px; border-radius: var(--radius-md);
+    background: var(--color-surface); border: 1px dashed var(--color-line-strong);
+    color: var(--color-muted); text-align: center;
+  }
+  .ma-shot .ma-ic {
+    width: 48px; height: 48px; border-radius: var(--radius-full);
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--color-surface-2); color: var(--color-text);
+  }
+  .ma-shot .ma-ic .icon { width: 24px; height: 24px; }
+  .ma-shot b { font-size: var(--text-md); font-weight: 500; color: var(--color-text); }
+  .ma-shot small { font-size: var(--text-xs); }
+  .ma-take { position: absolute; inset: 0; border: 0; background: none; border-radius: var(--radius-md); }
+
+  .ma-pic {
+    position: relative; margin: 0; border-radius: var(--radius-md); overflow: hidden;
+    background: var(--color-surface-2); aspect-ratio: 16 / 10;
+  }
+  .ma-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* 视觉上是 32px 的圆，点击区给到 44px（::before 画圆，按钮本体透明） */
+  .ma-pic-del {
+    position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; padding: 0;
+    border: 0; background: none; display: inline-flex;
+    align-items: center; justify-content: center; color: #fff;
+  }
+  .ma-pic-del::before {
+    content: ''; position: absolute; width: 32px; height: 32px;
+    border-radius: var(--radius-full);
+    background: rgba(24, 24, 27, .55); backdrop-filter: blur(6px);
+  }
+  .ma-pic-del .icon { position: relative; width: 16px; height: 16px; }
+
+  .ma-album { display: flex; justify-content: center; margin-top: 12px; }
+  .ma-album .ghost { font-family: inherit; }
+
+  .ma-group { margin-top: 24px; }
+  .ma-group-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .ma-group-head h2 { font-size: var(--text-lg); font-weight: 600; letter-spacing: -.01em; }
+  .ma-group-head span { font-size: var(--text-xs); color: var(--color-muted); }
+
+  .ma-food { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 16px; min-height: 64px; border-bottom: 1px solid var(--color-line); }
+  .ma-food:last-of-type { border-bottom: 0; }
+  .ma-food .grow { flex: 1; min-width: 0; }
+  .ma-food .nm { display: block; font-size: var(--text-md); }
+  .ma-food .sub { display: block; font-size: var(--text-xs); color: var(--color-muted); margin-top: 2px; }
+
+  .ma-step { display: flex; align-items: center; gap: 0; flex: none; }
+  .ma-step button {
+    position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none;
+    display: inline-flex; align-items: center; justify-content: center; color: var(--color-text);
+  }
+  .ma-step button::before {
+    content: ""; position: absolute; width: 34px; height: 34px;
+    border: 1px solid var(--color-line); border-radius: var(--radius-full);
+    background: var(--color-surface);
+  }
+  .ma-step button:active::before { background: var(--color-surface-2); }
+  .ma-step .icon { position: relative; width: 16px; height: 16px; }
+  .ma-step .ma-qty { min-width: 50px; text-align: center; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+
+  .ma-total { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px; border-top: 1px solid var(--color-line); background: var(--color-surface-2); }
+  .ma-total span { font-size: var(--text-sm); color: var(--color-muted); }
+  .ma-total b { font-size: var(--text-xl); font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .ma-total b small { font-size: var(--text-xs); font-weight: 400; color: var(--color-muted); margin-left: 3px; }
+
+  .ma-hint { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 0 2px; font-size: var(--text-sm); color: var(--color-muted); }
+  .ma-hint .icon { width: 18px; height: 18px; flex: none; color: var(--color-accent); }
+  .ma-hint b { color: var(--color-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<c-mp-top title="记录一餐" back="home-b.html" />
+
+<main class="mp-page ma-page">
+  <div class="seg ma-seg" role="tablist" aria-label="记录方式">
+    <button type="button" role="tab" aria-selected="true">拍照</button>
+    <button type="button" role="tab" aria-selected="false">搜索食物</button>
+    <button type="button" role="tab" aria-selected="false">常吃</button>
+  </div>
+
+  <section class="ma-photo">
+    <div class="ma-shot">
+      <span class="ma-ic"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-camera-outline"/></svg></span>
+      <b>给这一餐留张照</b>
+      <button class="ma-take" type="button" aria-label="拍照"></button>
+    </div>
+    <figure class="ma-pic" hidden>
+      <img alt="这一餐的照片">
+      <button class="ma-pic-del" type="button" aria-label="删除照片">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-x-outline"/></svg>
+      </button>
+    </figure>
+    <div class="ma-album">
+      <button class="ghost" type="button">从相册选</button>
+    </div>
+  </section>
+
+  <section class="ma-group">
+    <div class="ma-group-head"><h2>本餐内容</h2><span>可调份量</span></div>
+    <div class="rows">
+      <div class="ma-food">
+        <span class="grow"><span class="nm">鸡胸肉</span><span class="sub">100 g · 165 kcal</span></span>
+        <span class="ma-step">
+          <button type="button" aria-label="减少鸡胸肉份量"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg></button>
+          <span class="ma-qty num">100 g</span>
+          <button type="button" aria-label="增加鸡胸肉份量"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg></button>
+        </span>
+      </div>
+      <div class="ma-food">
+        <span class="grow"><span class="nm">米饭</span><span class="sub">200 g · 232 kcal</span></span>
+        <span class="ma-step">
+          <button type="button" aria-label="减少米饭份量"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-minus-outline"/></svg></button>
+          <span class="ma-qty num">200 g</span>
+          <button type="button" aria-label="增加米饭份量"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg></button>
+        </span>
+      </div>
+      <div class="ma-total"><span>合计</span><b class="num">397<small>kcal</small></b></div>
+    </div>
+    <p class="ma-hint">
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-activity-outline"/></svg>
+      今天还能吃 <b>1,024</b> kcal，这餐记完还剩 627
+    </p>
+  </section>
+</main>
+
+<div class="mp-actionbar">
+  <a class="cta" href="meal-log.html">确认记录 397 kcal</a>
+</div>
+</body>
+</html>

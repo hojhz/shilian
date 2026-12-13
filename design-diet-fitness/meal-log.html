@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="miniprogram 375x812">
+<title>饮食记录 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .ml-page { padding-bottom: 128px; }
+  .ml-chips { margin-bottom: 18px; flex-wrap: nowrap; }
+  .ml-chips .chip { flex: none; padding: 0 11px; white-space: nowrap; }
+
+  .ml-sum { padding: 16px; }
+  .ml-sum-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .ml-sum-head .ml-k { font-size: var(--text-sm); color: var(--color-muted); }
+  .ml-sum-head .ml-k b { color: var(--color-text); font-weight: 500; }
+  .ml-sum-big { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+  .ml-sum-big strong { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+  .ml-sum-big span { font-size: var(--text-sm); color: var(--color-muted); }
+  .ml-sum-big .ml-rest { margin-left: auto; font-size: var(--text-sm); color: var(--color-muted); }
+  .ml-sum-big .ml-rest b { color: var(--color-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .ml-macro { display: grid; grid-template-columns: 44px 1fr 76px; align-items: center; gap: 10px; margin-top: 14px; }
+  .ml-macro + .ml-macro { margin-top: 9px; }
+  .ml-macro span { font-size: var(--text-xs); color: var(--color-muted); }
+  .ml-macro b { font-size: var(--text-xs); color: var(--color-muted); text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; }
+  .ml-macro b i { color: var(--color-text); font-style: normal; font-weight: 500; }
+
+  .ml-group { margin-top: 24px; }
+  .ml-group-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .ml-group-head h2 { font-size: var(--text-sm); font-weight: 600; }
+  .ml-group-head .ml-gk { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .ml-row { text-decoration: none; color: var(--color-text); }
+  .ml-thumb {
+    flex: none; width: 36px; height: 36px; border-radius: var(--radius-sm, 8px);
+    object-fit: cover; background: var(--color-surface-2);
+  }
+  .ml-kcal { flex: none; font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .ml-kcal b { color: var(--color-text); font-weight: 500; }
+
+  .ml-empty { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0 16px; text-decoration: none; color: var(--color-muted); font-size: var(--text-md); }
+  .ml-empty .ml-plus { margin-left: auto; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-muted); }
+  .ml-empty .icon { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+<c-mp-top title="饮食记录" back="home-b.html" />
+
+<main class="mp-page ml-page">
+  <div class="chips ml-chips" role="tablist" aria-label="选择日期">
+    <a class="chip" role="tab" aria-selected="true" href="meal-log.html">12月11日 今天</a>
+    <a class="chip" role="tab" aria-selected="false" href="meal-log.html">12月10日</a>
+    <a class="chip" role="tab" aria-selected="false" href="meal-log.html">12月9日</a>
+  </div>
+
+  <section class="card ml-sum" aria-label="当日合计">
+    <div class="ml-sum-head">
+      <span class="ml-k">已摄入 <b>776</b> kcal</span>
+      <span class="ml-k">目标 1,800</span>
+    </div>
+    <div class="ml-sum-big">
+      <strong class="num">776</strong><span>kcal</span>
+      <span class="ml-rest">还剩 <b>1,024</b></span>
+    </div>
+    <div class="ml-macro"><span>蛋白质</span><div class="meter"><i style="width:52%"></i></div><b><i>62</i> / 120 g</b></div>
+    <div class="ml-macro"><span>碳水</span><div class="meter"><i style="width:41%"></i></div><b><i>74</i> / 180 g</b></div>
+    <div class="ml-macro"><span>脂肪</span><div class="meter"><i style="width:44%"></i></div><b><i>24</i> / 55 g</b></div>
+  </section>
+
+  <section class="ml-group">
+    <div class="ml-group-head"><h2>早餐</h2><span class="ml-gk">320 kcal</span></div>
+    <div class="rows">
+      <a class="row" href="meal-search.html">
+        <time>08:12</time>
+        <span class="grow"><span class="nm">燕麦 + 无糖豆浆</span><span class="sub">燕麦 40g · 豆浆 250ml</span></span>
+        <span class="ml-kcal"><b>320</b></span>
+        <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="ml-group">
+    <div class="ml-group-head"><h2>午餐</h2><span class="ml-gk">410 kcal</span></div>
+    <div class="rows">
+      <a class="row" href="meal-search.html">
+        <time>12:30</time>
+        <span class="grow"><span class="nm">鸡胸糙米饭</span><span class="sub">鸡胸 150g · 糙米 200g · 西兰花</span></span>
+        <span class="ml-kcal"><b>410</b></span>
+        <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="ml-group">
+    <div class="ml-group-head"><h2>加餐</h2><span class="ml-gk">46 kcal</span></div>
+    <div class="rows">
+      <a class="row" href="meal-search.html">
+        <time>16:05</time>
+        <span class="grow"><span class="nm">乳清蛋白 1 勺</span><span class="sub">30g · 温水冲开</span></span>
+        <span class="ml-kcal"><b>46</b></span>
+        <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="ml-group">
+    <div class="ml-group-head"><h2>晚餐</h2><span class="ml-gk">还没记</span></div>
+    <div class="rows">
+      <a class="ml-empty" href="meal-add.html">
+        还没记录晚餐，还剩 1,024 kcal
+        <span class="ml-plus"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<div class="mp-actionbar">
+  <a class="cta" href="meal-add.html">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-plus-outline"/></svg>记录一餐
+  </a>
+</div>
+</body>
+</html>
