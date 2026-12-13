@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android 11+ 包可见性：不加这段，客户端查不到 Health Connect 提供方，
+         getSdkStatus() 也会误报不可用/需要更新。两条都要：系统内置服务 + 商店版 app。 -->
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+        <package android:name="androidx.health.connect.client" />
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+
+        <!-- Health Connect 权限说明 Activity。
+             【必须】否则 requestPermission() 会抛 SecurityException，
+             导致「授权并同步」永远拿不到权限，表现为「健康数据接入不了」。
+             alias 指向系统的 health permissions rationale 页；name 必须与官方一致：
+             androidx.health.connect.client.PermissionController.ACTION_SHOW_PERMISSIONS_RATIONALE -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".MainActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="androidx.health.connect.client.PermissionController.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+
+    <!-- Health Connect：只读活跃消耗 + 步数，权限由 Health Connect 自己授权，
+         这里的 uses-permission 是让系统识别 app 声明过该权限。
+         【关键】国行小米只向 HC 共享步数、不共享卡路里，所以 READ_STEPS 必须声明，
+         否则 requestPermission 只会回卡路里、readSteps 永远 authorized:false。 -->
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+
+    <!-- Permissions -->
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- 本地提醒：Android 13 起要用户授权才能弹通知 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 12+ 精确定时（饭点提醒不能漂） -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- 重启后把排好的提醒恢复回来 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 轻震动反馈 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+</manifest>

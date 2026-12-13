@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>健康数据 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .hc-page { padding: 0 20px 120px; }
+  .hc-hero { padding: 12px 0 20px; }
+  .hc-hero .icon { width: 32px; height: 32px; color: var(--color-primary, #18181B); }
+  .hc-hero h1 { margin-top: 10px; font-size: var(--text-xl, 22px); font-weight: 600; }
+  .hc-hero p { margin-top: 6px; font-size: var(--text-sm, 13px); color: var(--color-muted, #71717A); line-height: 1.6; }
+  .hc-card { padding: 16px; border: 1px solid var(--color-line, #E4E4E7); border-radius: 14px; background: var(--color-surface, #fff); }
+  .hc-card + .hc-card { margin-top: 12px; }
+  .hc-card h2 { font-size: var(--text-md, 15px); font-weight: 600; }
+  .hc-card .sub { display: block; margin-top: 4px; font-size: var(--text-xs, 12px); color: var(--color-muted, #71717A); line-height: 1.55; }
+  .hc-state { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .hc-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--color-line-strong, #A1A1AA); }
+  .hc-dot.ok { background: #22C55E; }
+  .hc-dot.warn { background: #F59E0B; }
+  .hc-state b { font-size: var(--text-md, 15px); font-weight: 600; }
+  .hc-state span { font-size: var(--text-xs, 12px); color: var(--color-muted, #71717A); }
+  .hc-days { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; }
+  .hc-day { flex: none; min-width: 62px; padding: 10px 8px; border-radius: 10px; background: var(--color-surface-2, #F4F4F5); text-align: center; }
+  .hc-day b { display: block; font-size: var(--text-md, 15px); font-variant-numeric: tabular-nums; }
+  .hc-day span { font-size: 11px; color: var(--color-muted, #71717A); }
+  .hc-rows { margin-top: 16px; }
+  .hc-row { display: flex; align-items: center; gap: 12px; padding: 14px 2px; border-bottom: 1px solid var(--color-line, #E4E4E7); }
+  .hc-row:last-child { border-bottom: 0; }
+  .hc-row .grow { flex: 1; min-width: 0; }
+  .hc-row .nm { display: block; font-size: var(--text-md, 15px); }
+  .hc-row .sub { display: block; margin-top: 3px; font-size: var(--text-xs, 12px); color: var(--color-muted, #71717A); }
+  .hc-row .val { font-size: var(--text-sm, 13px); color: var(--color-muted, #71717A); }
+  .hc-sw { position: relative; width: 44px; height: 26px; border-radius: 999px; background: var(--color-line, #E4E4E7); border: 0; padding: 0; transition: background .16s; }
+  .hc-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: transform .16s; }
+  .hc-sw[aria-checked="true"] { background: var(--color-primary, #18181B); }
+  .hc-sw[aria-checked="true"]::after { transform: translateX(18px); }
+  .hc-note { margin-top: 16px; font-size: var(--text-xs, 12px); color: var(--color-muted, #71717A); line-height: 1.6; }
+  .hc-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .hc-btns button { flex: 1; height: 44px; border-radius: 999px; border: 1px solid var(--color-line, #E4E4E7); background: var(--color-surface, #fff); font: inherit; font-size: var(--text-sm, 13px); }
+  .hc-btns button.primary { border: 0; background: var(--color-primary, #18181B); color: var(--color-primary-ink, #fff); font-weight: 600; }
+  .hc-btns button:disabled { opacity: .45; }
+</style>
+</head>
+<body>
+<c-mp-top title="健康数据" back="true"></c-mp-top>
+<main class="mp-page hc-page">
+  <section class="hc-hero">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-activity-outline"/></svg>
+    <h1>Health Connect</h1>
+    <p>把小米运动健康里的「步数」读进食练，按你的体重折算成运动消耗，首页的热量预算会自动加上抵扣。食练只读取，不写入，也不会上传。</p>
+  </section>
+
+  <div class="hc-card">
+    <h2>连接状态</h2>
+    <div class="hc-state">
+      <i class="hc-dot" id="hcDot"></i>
+      <div class="grow"><b id="hcState">检测中…</b><br><span id="hcStateSub">—</span></div>
+    </div>
+    <div class="hc-days" id="hcDays"></div>
+    <div class="hc-btns">
+      <button type="button" class="primary" id="hcAuth">授权并同步</button>
+      <button type="button" id="hcSettings">系统设置</button>
+    </div>
+  </div>
+
+  <div class="hc-card hc-rows">
+    <div class="hc-row">
+      <span class="grow"><span class="nm">使用健康数据</span><span class="sub">关掉后食练不再读取，已存的数据仍可删除</span></span>
+      <button type="button" class="hc-sw" id="hcSwitch" role="switch" aria-checked="true" aria-label="使用健康数据"></button>
+    </div>
+    <div class="hc-row">
+      <span class="grow"><span class="nm">最近同步</span><span class="sub">开机或进入首页时自动同步最近 30 天</span></span>
+      <span class="val" id="hcLast">—</span>
+    </div>
+  </div>
+
+  <p class="hc-note">
+    在小米运动健康里记录的步数，会同步进系统 Health Connect；食练读取后按你的体重折算成运动消耗，显示在首页和导出里。
+    国行小米手环不向 Health Connect 共享卡路里，所以这里用步数折算（约 0.00057 × 体重kg × 步数）。
+    没有步数记录的日子，仍使用训练模块自己估算的消耗。
+  </p>
+</main>
+<script type="text/sl-deferred" src="pages/health-connect.js"></script>
+</body>
+</html>

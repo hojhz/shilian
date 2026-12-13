@@ -1,0 +1,283 @@
+/* 搜索食物（meal-search.html）
+ *
+ * 输入即搜（本地食物库 59 条），点分类筛，点一条在下方卡片选份量，
+ * 选完点「加入」写进当天记录并回饮食记录页。
+ */
+(function () {
+  'use strict';
+
+  var D = window.SLD;
+  if (!D) return;
+
+  var qs = new URLSearchParams(location.search);
+  var k = qs.get('date') || D.today();
+  var grp = qs.get('grp') || D.guessGrp();
+
+  /* 「自己加一个」带回去回饮食记录页的上下文 */
+  var customLink = document.getElementById('msCustom');
+  if (customLink) {
+    customLink.href = 'custom-food.html?back=' + encodeURIComponent('meal-search.html?date=' + k + '&grp=' + grp);
+  }
+
+  var input = document.querySelector('.ms-field input');
+  var chips = document.querySelector('.ms-chips');
+  var recentSec = document.querySelector('.ms-sec');
+  var resultSec = document.querySelectorAll('.ms-sec')[1];
+  var portion = document.querySelector('.ms-portion');
+
+  var curCat = '常吃';
+  var curFood = null;
+  var curGrams = 100;
+  var remoteFoods = [];
+  var remoteQuery = '';
+  var remoteError = '';
+  var remoteTimer = null;
+  var lastRemoteAt = 0;
+  var searchSeq = 0;
+
+  /* 与 meal-add.html 共用的暂存篮 */
+  var K_BASKET = 'sl.basket.v1';
+
+  function pushBasket(item) {
+    var b = null;
+    try { b = JSON.parse(localStorage.getItem(K_BASKET) || 'null'); } catch (e) {}
+    if (!b || !Array.isArray(b.items) || b.date !== k) b = { grp: grp, date: k, items: [], id: '' };
+    b.grp = grp;
+    b.items.push(item);
+    try { localStorage.setItem(K_BASKET, JSON.stringify(b)); } catch (e) {}
+    if (window.SL && SL.haptic) SL.haptic('LIGHT');
+    location.href = 'meal-add.html?grp=' + grp + '&date=' + k;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function nf(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+  /* 单位：显示走偏好，存储永远是 kcal */
+  var P = window.SLP || {
+    k: nf, ku: function () { return 'kcal'; },
+    kf: function (v) { return nf(v) + ' kcal'; }
+  };
+
+  /* ---------- 分类 chip ---------- */
+  function paintChips() {
+    if (!chips) return;
+    chips.innerHTML = D.CATS.map(function (c) {
+      return '<button class="chip" type="button" role="tab" aria-selected="' +
+        (c === curCat ? 'true' : 'false') + '" data-cat="' + c + '">' + c + '</button>';
+    }).join('');
+  }
+
+  /* ---------- 最近记录 ---------- */
+  function paintRecent() {
+    if (!recentSec) return;
+    var rec = D.recent(4);
+    var box = recentSec.querySelector('.rows');
+    var head = recentSec.querySelector('.ms-sec-head span');
+    if (head) head.textContent = rec.length ? '点一下直接添加' : '';
+
+    if (!box) return;
+    if (!rec.length) {
+      box.innerHTML = '<div class="ml-empty" style="padding:0 16px">还没有记录，搜一个食物开始</div>';
+      return;
+    }
+    box.innerHTML = rec.map(function (r) {
+      var when = r.last === D.today() ? '今天' : (r.last === D.addDays(D.today(), -1) ? '昨天' : r.last.slice(5));
+      return '<button class="row" type="button" data-quick="' + esc(r.food.id) + '" data-g="' + r.g + '"' +
+        ' style="width:100%;border:0;background:none;font:inherit;text-align:left">' +
+        '<span class="grow"><span class="nm">' + esc(r.nm) + '</span>' +
+        '<span class="sub">' + when + ' ' + esc(r.time) + ' · ' + P.kf(r.kcal) + '</span></span>' +
+        '<span class="ms-plus"><svg class="icon" aria-hidden="true">' +
+        '<use href="icons.svg#ic-tabler-plus-outline"/></svg></span></button>';
+    }).join('');
+  }
+
+  /* ---------- 搜索结果 ---------- */
+  function paintResults() {
+    if (!resultSec) return;
+    var q = input ? input.value.trim() : '';
+    var list = D.search(q, curCat);
+    var online = q.length >= 2 && remoteQuery === q ? remoteFoods : [];
+    var head = resultSec.querySelector('.ms-sec-head h2');
+    var cnt = resultSec.querySelector('.ms-sec-head span');
+    if (head) head.textContent = curCat === '常吃' ? '常吃与推荐' : curCat;
+    if (cnt) cnt.textContent = list.length + (online.length ? ' 条本地 · ' + online.length + ' 条在线' : ' 条');
+
+    var box = resultSec.querySelector('.rows');
+    if (!box) return;
+
+    if (!list.length && !online.length) {
+      var state = remoteError && remoteQuery === q ? '在线搜索暂时不可用，检查网络后继续搜；' : '';
+      box.innerHTML = '<div class="ml-empty" style="padding:0 16px">' + state + '没找到「' + esc(q) + '」' +
+        (q.length >= 2 && !remoteError ? ' · 正在查在线食物库' : '') + '</div>';
+      return;
+    }
+
+    function row(f, isOnline) {
+      return '<button class="row" type="button" data-pick="' + esc(f.id) + '"' +
+        ' style="width:100%;border:0;background:none;font:inherit;text-align:left">' +
+        '<span class="grow"><span class="nm">' + esc(f.nm) + '</span>' +
+        '<span class="sub">每 100g · ' + P.kf(f.kcal) +
+          (f.source === '自定义' ? ' · 自定义' : isOnline ? ' · Open Food Facts' : '') + '</span></span>' +
+        '<span class="ms-plus"><svg class="icon" aria-hidden="true">' +
+        '<use href="icons.svg#ic-tabler-plus-outline"/></svg></span></button>';
+    }
+    box.innerHTML = list.slice(0, 20).map(function (f) { return row(f, false); }).join('') +
+      online.slice(0, 12).map(function (f) { return row(f, true); }).join('');
+  }
+
+  function scheduleOnlineSearch() {
+    clearTimeout(remoteTimer);
+    var q = input ? input.value.trim() : '';
+    remoteFoods = [];
+    remoteQuery = q;
+    remoteError = '';
+    var seq = ++searchSeq;
+    paintResults();
+    if (q.length < 2 || curCat !== '常吃') return;
+    var wait = Math.max(1800, 7000 - (Date.now() - lastRemoteAt));
+    remoteTimer = setTimeout(function () {
+      lastRemoteAt = Date.now();
+      D.searchFoodOnline(q).then(function (foods) {
+        if (seq !== searchSeq || !input || input.value.trim() !== q || curCat !== '常吃') return;
+        remoteFoods = foods;
+        paintResults();
+      }).catch(function (err) {
+        if (seq !== searchSeq) return;
+        remoteError = '在线搜索暂时不可用';
+        paintResults();
+        if (window.console && console.warn) console.warn('Open Food Facts search failed:', err);
+      });
+    }, wait);
+  }
+
+  /* ---------- 份量卡片 ---------- */
+  function paintPortion() {
+    if (!portion) return;
+
+    if (!curFood) {
+      portion.hidden = true;
+      return;
+    }
+    portion.hidden = false;
+
+    var f = curFood;
+    var h3 = portion.querySelector('h3');
+    var sub = portion.querySelector('.ms-portion-head span');
+    if (h3) h3.textContent = f.nm;
+    if (sub) sub.textContent = '每 100g · ' + P.kf(f.kcal);
+
+    var ratios = [100, 150, 200, f.g || 100];
+    var seen = {};
+    var chipsHtml = ratios.filter(function (g0) {
+      if (seen[g0]) return false;
+      seen[g0] = 1;
+      return true;
+    }).map(function (g0) {
+      return '<button class="chip" type="button" data-g="' + g0 + '" aria-selected="' +
+        (g0 === curGrams ? 'true' : 'false') + '">' + g0 + ' g</button>';
+    }).join('');
+    chipsHtml += '<button class="chip" type="button" data-g="custom" aria-selected="false">自定义</button>';
+
+    var chipBox = portion.querySelector('.chips');
+    if (chipBox) chipBox.innerHTML = chipsHtml;
+
+    var it = D.mkItem(f, curGrams);
+    var dl = portion.querySelector('.macro-grid');
+    if (dl) {
+      dl.innerHTML =
+        '<div><dt>蛋白质</dt><dd class="num">' + it.p + '<small> g</small></dd></div>' +
+        '<div><dt>碳水</dt><dd class="num">' + it.c + '<small> g</small></dd></div>' +
+        '<div><dt>脂肪</dt><dd class="num">' + it.f + '<small> g</small></dd></div>';
+    }
+
+    var cta = portion.querySelector('.cta');
+    if (cta) {
+      cta.textContent = '加入 · ' + P.kf(it.kcal);
+      cta.setAttribute('data-add', '1');
+    }
+  }
+
+  /* ---------- 事件 ---------- */
+  if (chips) {
+    chips.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cat]');
+      if (!b) return;
+      curCat = b.dataset.cat;
+      if (curCat !== '常吃') {
+        clearTimeout(remoteTimer);
+        remoteFoods = [];
+        remoteQuery = '';
+        searchSeq++;
+      } else if (input && input.value.trim().length >= 2) {
+        scheduleOnlineSearch();
+      }
+      paintChips();
+      paintResults();
+    });
+  }
+
+  if (input) {
+    var t = null;
+    input.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        paintResults();
+        scheduleOnlineSearch();
+      }, 180);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    /* 点搜索结果 → 选中，滚到份量卡 */
+    var pick = e.target.closest('[data-pick]');
+    if (pick) {
+      curFood = D.food(pick.dataset.pick);
+      curGrams = curFood.g || 100;
+      paintPortion();
+      if (portion) portion.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    /* 点最近记录 → 直接用上次的份量加进篮子 */
+    var quick = e.target.closest('[data-quick]');
+    if (quick) {
+      var f = D.food(quick.dataset.quick);
+      var g0 = Number(quick.dataset.g) || f.g || 100;
+      pushBasket(D.mkItem(f, g0));
+      return;
+    }
+
+    /* 份量 chip */
+    var chip = e.target.closest('.ms-portion .chip[data-g]');
+    if (chip) {
+      var g = chip.dataset.g;
+      if (g === 'custom') {
+        var v = prompt('输入克数', String(curGrams));
+        var n = Number(v);
+        if (!n || n <= 0 || n > 3000) return;
+        curGrams = Math.round(n);
+      } else {
+        curGrams = Number(g);
+      }
+      paintPortion();
+      return;
+    }
+
+    /* 加入 */
+    var add = e.target.closest('.ms-portion .cta');
+    if (add && curFood) {
+      e.preventDefault();
+      pushBasket(D.mkItem(curFood, curGrams));
+    }
+  });
+
+  /* ---------- 首次渲染 ---------- */
+  paintChips();
+  paintRecent();
+  paintResults();
+  paintPortion();
+})();

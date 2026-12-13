@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="dsh-design" content="app">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>隐私条款 · 食练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .pv-page { padding-bottom: 96px; }
+
+  .pv-head { padding: 2px 0 18px; }
+  .pv-head h1 { font-size: var(--text-xl); font-weight: 600; letter-spacing: -.01em; }
+  .pv-head .pv-meta { margin-top: 8px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.7; }
+
+  .pv-toc { padding: 8px 0; }
+  .pv-toc a {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 48px; padding: 8px 16px;
+    color: var(--color-text); text-decoration: none; font-size: var(--text-sm);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .pv-toc a:last-child { border-bottom: 0; }
+  .pv-toc a:active { background: var(--color-surface-2); }
+  .pv-toc .pv-n {
+    flex: none; width: 22px; font-size: var(--text-xs); color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .pv-toc .grow { flex: 1; min-width: 0; }
+  .pv-toc .chev { flex: none; color: var(--color-line-strong); }
+
+  .pv-sec { margin-top: 26px; scroll-margin-top: 96px; }
+  .pv-sec h2 {
+    display: flex; align-items: baseline; gap: 8px;
+    font-size: var(--text-lg); font-weight: 600; letter-spacing: -.01em;
+  }
+  .pv-sec h2 span { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .pv-sec p {
+    margin-top: 10px; font-size: var(--text-sm);
+    color: var(--color-text); line-height: 1.8;
+  }
+  .pv-sec p.note { color: var(--color-muted); font-size: var(--text-xs); line-height: 1.75; }
+  .pv-sec ul { margin-top: 10px; padding: 0; list-style: none; }
+  .pv-sec li {
+    position: relative; padding: 6px 0 6px 18px;
+    font-size: var(--text-sm); line-height: 1.75;
+  }
+  .pv-sec li::before {
+    content: ""; position: absolute; left: 4px; top: 15px;
+    width: 5px; height: 5px; border-radius: var(--radius-full); background: var(--color-line-strong);
+  }
+
+  /* 收集清单表 */
+  .pv-tb { margin-top: 12px; background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .pv-tb-row { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--color-line); }
+  .pv-tb-row:last-child { border-bottom: 0; }
+  .pv-tb-row .pv-tb-k { flex: none; width: 84px; font-size: var(--text-sm); }
+  .pv-tb-row .pv-tb-v { flex: 1; min-width: 0; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.65; }
+  .pv-tb-row .pv-tb-v b { display: block; font-size: var(--text-sm); color: var(--color-text); font-weight: 500; margin-bottom: 3px; }
+
+  .pv-warn {
+    margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm);
+    background: var(--color-danger-soft); color: var(--color-danger-ink);
+    font-size: var(--text-xs); line-height: 1.7;
+  }
+
+  .pv-foot { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--color-line); }
+  .pv-foot p { font-size: var(--text-xs); color: var(--color-muted); line-height: 1.8; }
+</style>
+</head>
+<body>
+<header class="mp-top">
+  <div class="sb">
+    <span class="sb-time">9:41</span>
+    <span class="sb-ic">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true"><rect y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="3" width="3" height="8" rx="1"/><rect x="13.5" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><path d="M8 9.4a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM8 5.5c-1.6 0-3.1.6-4.2 1.7l1.4 1.4A4.3 4.3 0 018 7.5c1.1 0 2.1.4 2.8 1.1l1.4-1.4A6 6 0 008 5.5zM8 1.6c-2.6 0-5 1-6.8 2.8l1.4 1.4A7.7 7.7 0 018 3.6c2 0 3.8.8 5.4 2.2l1.4-1.4A9.7 9.7 0 008 1.6z"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-hidden="true"><rect x=".6" y=".6" width="20" height="10.8" rx="2.6" stroke="currentColor" stroke-opacity=".35"/><rect x="2.2" y="2.2" width="14" height="7.6" rx="1.4" fill="currentColor"/><path d="M22.4 4.2v3.6c.9-.3 1.4-.9 1.4-1.8s-.5-1.5-1.4-1.8z" fill="currentColor" fill-opacity=".35"/></svg>
+    </span>
+  </div>
+  <div class="mp-nav">
+    <a class="mp-back" href="about.html" aria-label="返回">
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-left-outline"/></svg>
+    </a>
+    <h1 class="mp-title">隐私条款</h1>
+  </div>
+</header>
+
+<main class="mp-page pv-page">
+  <div class="pv-head">
+    <h1>食练隐私说明</h1>
+    <p class="pv-meta">生效日期 2025 年 12 月 12 日 · 版本 0.2.0<br>适用于「食练」安卓应用（本地版）</p>
+  </div>
+
+  <div class="rows pv-toc">
+    <a href="#collect"><span class="pv-n">01</span><span class="grow">存了哪些信息</span><svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg></a>
+    <a href="#store"><span class="pv-n">02</span><span class="grow">存在哪、谁能看到</span><svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg></a>
+    <a href="#net"><span class="pv-n">03</span><span class="grow">联不联网</span><svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg></a>
+    <a href="#rights"><span class="pv-n">04</span><span class="grow">你能拿回去</span><svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg></a>
+    <a href="#terms"><span class="pv-n">05</span><span class="grow">用户协议与免责</span><svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg></a>
+    <a href="#delete"><span class="pv-n">06</span><span class="grow">怎么彻底删掉</span><svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg></a>
+  </div>
+
+  <section class="pv-sec" id="collect">
+    <h2>一、存了哪些信息 <span>01</span></h2>
+    <p>全部是你自己填的，没有一项来自采集。</p>
+
+    <div class="pv-tb">
+      <div class="pv-tb-row">
+        <span class="pv-tb-k">身体数据</span>
+        <span class="pv-tb-v"><b>身高、体重、年龄、性别</b>只用于算基础代谢和每日热量目标。随时能改。</span>
+      </div>
+      <div class="pv-tb-row">
+        <span class="pv-tb-k">记录数据</span>
+        <span class="pv-tb-v"><b>三餐、训练、称重</b>你记的每一条，含时间、食物、份量、组数与重量。</span>
+      </div>
+      <div class="pv-tb-row">
+        <span class="pv-tb-k">设置</span>
+        <span class="pv-tb-v"><b>目标、提醒时间、单位偏好</b>只在本机，用来决定页面显示和通知什么时候响。</span>
+      </div>
+    </div>
+    <p class="note">不读通讯录、短信、相册、位置、剪贴板，不申请任何一项这类权限。安装时只会要通知和精确闹钟，用来发提醒。</p>
+  </section>
+
+  <section class="pv-sec" id="store">
+    <h2>二、存在哪、谁能看到 <span>02</span></h2>
+    <p>存在这台手机的应用私有目录里，一个 <b>store.json</b> 文件。这个目录别的应用读不到，也不进任何云备份。</p>
+    <p class="note">所以只有一种情况别人能看到：你自己导出了 CSV 或 JSON，然后转发出去。导出文件含体重数据，发之前想一下发给谁。</p>
+  </section>
+
+  <section class="pv-sec" id="net">
+    <h2>三、联不联网 <span>03</span></h2>
+    <p>应用没有账号、埋点或自建服务器。搜索在线食物时，搜索词会发送给 Open Food Facts 查询公开食物数据库；饮食、训练、体重等个人记录保存在本机，不会随搜索上传。离线时仍可使用内置食物库及其他本地功能。</p>
+    <ul>
+      <li>热量和宏量按公开公式在本机计算；在线食物营养数据来自 Open Food Facts，结果可能不完整或有误</li>
+      <li>提醒由系统闹钟在本机排，不经过推送服务</li>
+      <li>在线食物数据源：<a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a>，数据库采用 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 许可</a></li>
+    </ul>
+  </section>
+
+  <section class="pv-sec" id="rights">
+    <h2>四、你能拿回去 <span>04</span></h2>
+    <ul>
+      <li>看：所有记录在「数据」和「我的」里都能翻到</li>
+      <li>改：体重、目标、偏好随时改，改完立刻生效</li>
+      <li>导：CSV 按勾选范围导出，Excel 直接开；JSON 是整库备份</li>
+      <li>搬：换手机时导 JSON，新机装好后长按「数据导出」标题选「从备份恢复」</li>
+    </ul>
+    <p class="note">没有「注销账号」这回事——本来就没有账号。要清空见下一条。</p>
+  </section>
+
+  <section class="pv-sec" id="terms">
+    <h2>五、用户协议与免责 <span>05</span></h2>
+    <p>食练是记录工具，不是医疗器械，也不提供诊断、治疗、处方或营养处方。所有热量、宏量、体重预测都是按公开公式估算的参考值。</p>
+    <ul>
+      <li>食物热量来自公开食物成分表，实际值随做法、份量浮动，±10% 内属正常</li>
+      <li>训练计划是通用模板，不针对伤病、孕期、慢病人群，有状况请先问医生</li>
+      <li>按建议执行出现的身体不适，责任在个人</li>
+      <li>不建议每周减重超过 1 kg；低于基础代谢的极端节食不在建议范围内</li>
+    </ul>
+    <p class="note">未成年人使用需监护人同意。孕期、哺乳期、有进食障碍史的人群，请遵医嘱，不要以本工具的目标值为准。</p>
+  </section>
+
+  <section class="pv-sec" id="delete">
+    <h2>六、怎么彻底删掉 <span>06</span></h2>
+    <p>两条路，效果一样：</p>
+    <ul>
+      <li>「我的」页最下面 →「清空所有记录」，只清数据，应用还在</li>
+      <li>在系统里卸载应用，私有目录连同 store.json 一起删掉</li>
+    </ul>
+    <div class="pv-warn">删了就没有了，没有云端副本可以找回。想留个底，先在「数据导出」里导一份 JSON。</div>
+  </section>
+
+  <div class="pv-foot">
+    <p>本地版，无运营方、无备案号、无客服。<br>数据全在本机，出问题就导备份、清数据、重装。</p>
+  </div>
+</main>
+</body>
+</html>
