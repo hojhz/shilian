@@ -21,7 +21,7 @@
 ## 二、文件在哪
 
 ### 2.1 设计稿（源，别删）
-`C:\Users\hojhz\Documents\deepseek-harness\default-workspace\design-diet-fitness`
+`<项目根>\design-diet-fitness`
 
 ```
 design-diet-fitness/
@@ -35,7 +35,7 @@ design-diet-fitness/
 ```
 
 ### 2.2 安卓工程（干活的地方）
-`C:\Users\hojhz\Documents\deepseek-harness\default-workspace\shilian-app`
+`<项目根>\shilian-app`
 
 ```
 shilian-app/
@@ -69,7 +69,7 @@ shilian-app/
 - **构建期改写**：`build-web.mjs` 会展开 `<c-mp-top>` / `<c-mp-tabbar>`、注入脚本、把 `home-b.html` 改名成 `index.html`、去掉微信专属屏（`login` / `remind-follow` / `remind-ics`）并把链接改到替代页。所以 **`www/` 是生成物，永远改 `web/` 和 `design-diet-fitness/`**。
 - 训练数据模型：会话 `{ d, nm, start, end, ex:[{ id, target:{sets,reps,kg}, log:[{kg,reps,at}] }] }`，存 `localStorage['sl.sess.v1']`；运动消耗写 `sl.burn.<日期>`。
 - 训练计划模型：`{ nm, days:[ { id, nm, wd, ex:[ {id, sets, reps, kg, prog} ] } ] }`，`wd` 是 0–6（周一=0）。
-- 签名：`com.wangxin.shilian` / keystore 口令 `shilian2026`（自用，别再生成第二个，否则覆盖安装会失败）。
+- 签名：`com.hojhz.shilian` / keystore 口令见本机 `keystore.properties`（自用，别再生成第二个，否则覆盖安装会失败）。
 - **版本号只有一个来源**：`android/app/build.gradle` 的 `versionName`。`build-web.mjs` 读它生成 `window.SL_VER` 注入每个页面，`about.js` / `me.js` 都用 `window.SL_VER`，别再在 JS/HTML 里写死版本号。
 - **页面初始状态由构建期决定**：设计稿里的 `<html data-state="...">` 是预览开关（比如 `train-edit.html` 的 `sheet` 会一进去就弹操作面板）。`build-web.mjs` 的 `RESET_STATE` 表统一压回：`me.html` → `user`，其余 → `default`。新加页面如果设计稿带状态，记得往表里补一条。
 
@@ -77,20 +77,20 @@ shilian-app/
 ## 四、怎么出包 / 怎么装
 
 ```powershell
-cd C:\Users\hojhz\Documents\deepseek-harness\default-workspace\shilian-app
+cd <项目根>\shilian-app
 node tools\build-apk.mjs           # release，正式签名
 node tools\build-apk.mjs debug     # 调试包
 ```
 
-脚本内部把 JDK / SDK / GRADLE_USER_HOME 都写死了：
-- JDK `D:\shilian-build\toolchain\jdk-21.0.13.1+2`
-- SDK `D:\shilian-build\toolchain\android-sdk`（platforms/android-35、build-tools 35.0.0）
-- Gradle 缓存 `D:\shilian-build\gradle-home`
+脚本默认使用下面的 JDK / SDK / GRADLE_USER_HOME（都可用环境变量 `SHILIAN_JDK` / `SHILIAN_SDK` / `SHILIAN_GRADLE_HOME` 覆盖）：
+- JDK `<JDK路径>`
+- SDK `<Android SDK路径>`（platforms/android-35、build-tools 35.0.0）
+- Gradle 缓存 `<Gradle缓存路径>`
 
 装到手机（USB 调试打开）：
 
 ```powershell
-& "D:\shilian-build\toolchain\android-sdk\platform-tools\adb.exe" install -r "dist\食练-0.5.4-release.apk"
+& "<Android SDK路径>\platform-tools\adb.exe" install -r "dist\食练-0.5.4-release.apk"
 ```
 
 或者把 apk 传手机点击安装（需要在系统里允许「安装未知来源」）。
@@ -109,7 +109,7 @@ node tools\build-apk.mjs debug     # 调试包
 ### 6.0 0.4.0 这轮修了什么（别改回去）
 
 1. **`toast` 全局未定义** —— `meal-add` / `train-session` 里调 `toast(...)` 会抛错。已在 `web/shell.js` 的 `go()` 前挂 `window.toast`（懒建 `#slToast`，`bottom: calc(28px + env(safe-area-inset-bottom))`，2s 淡出）。页面内如果自己有局部 `toast`，会自然遮蔽全局，没影响。
-2. **`me.html` 登录态被自己删掉** —— `me.js` 原来先设 `data-state='user'` 又 `removeAttribute('data-state')`，导致「未登录」和「王新兴」两套内容同时显示。现在只留 `setAttribute('data-state','user')`。
+2. **`me.html` 登录态被自己删掉** —— `me.js` 原来先设 `data-state='user'` 又 `removeAttribute('data-state')`，导致「未登录」和「示例用户」两套内容同时显示。现在只留 `setAttribute('data-state','user')`。
 3. **`.me-login` 在 user 态被 CSS 隐藏** —— 这个按钮被复用成「记体重」入口，但 `html[data-state="user"] .me-login{display:none}` 把它藏了。已在 `web/shell.css` 末尾覆盖回 `display:block`。
 4. **`train-edit.html` 一进去就弹面板** —— 见第三节「页面初始状态」。
 5. **`train-plan.js` 周条不认周起始偏好** —— 原来固定周一起，用户选周日起还是按周一排。现在按 `SLP.weekStart()` 算 `order` 数组，但 `wd` 存储仍是「周一=0」，没动数据模型。
@@ -120,7 +120,7 @@ node tools\build-apk.mjs debug     # 调试包
 ### 6.2 0.5.0 这轮改了什么（别改回去）
 
 1. **图标/启动屏/主题色换成设计稿的黑白调** —— 原来 `make-icons.py` 里 `ACCENT = (37,99,235)` 是蓝底白字，跟暖白+纯黑的设计稿不是一路。现在 `ACCENT = (24,24,27)`（#18181B），`values/ic_launcher_background.xml` 与 `values/colors.xml` 的 colorPrimary/colorPrimaryDark/colorAccent 同步改成 #18181B，`splashBackground` 保持 #FAFAF9。**重生成图标必须用 dsh 自带 python**（系统 python 没装 PIL）：
-   `C:\Users\hojhz\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe tools\make-icons.py`
+   `<DSH运行时>\python\python.exe tools\make-icons.py`
 2. **导出页加了显式的「从备份恢复」入口** —— 原来恢复藏在「长按标题 3 秒」，自用版根本找不到。`web/pages/data-export.js` 新增 `restoreFromFile()` / `mountRestoreRow()`，在 `#exList` 后面插一个 `<button class="ex-li ex-restore">`（样式在 `web/shell.css` 第 8 节，虚线边框）。
 3. **文案全面去微信化，分两层做**：
    - **运行时**：`pages/remind.js` 把 `.rm-intro`、`#mpCard`、`.rm-foot`、「在微信里收」章节标题整块换成本地通知的说法；`pages/about.js` 把「公众号」章节换成「数据在哪」；`pages/data-export.js` 换掉 `.ex-note` 页脚。
@@ -234,7 +234,7 @@ node tools\build-apk.mjs debug     # 调试包
 **4.3 【0.5.11 修】长按任意按钮弹 `.html` 地址提示**
 
 - **现象**：长按页面按钮，浮出 `https://localhost/xxx.html` 的小菜单/预览。**成因**：页面很多"按钮"其实是 `<a href="xxx.html">` 链接（全站 148 个 `<a>` vs 89 个 `<button>`），Capacitor 用 `https://localhost/`(androidScheme=https) 加载本地 `www` 里的独立 `.html` 文件；Android WebView 默认对链接允许长按弹出上下文菜单显示其 URL，而 `MainActivity` 是默认 `BridgeActivity` 未拦截，CSS 的 `user-select:none`/`touch-callout:none`（`shell.css:52-54`）只能禁文字选择、管不了链接原生菜单。非 bug。
-- **改法**（`android/app/src/main/java/com/wangxin/shilian/MainActivity.java`）：`onCreate` 里取 `getBridge().getWebView()`，`setOnLongClickListener` 返回 true 吞掉长按（仅 `HitTestResult.EDIT_TEXT_TYPE` 输入框放行，保留选词/粘贴），再 `setOnCreateContextMenuListener((v,m,i)->{})` 双保险，任何情况下不弹原生上下文菜单。轻点/滚动不受影响。
+- **改法**（`android/app/src/main/java/com/hojhz/shilian/MainActivity.java`）：`onCreate` 里取 `getBridge().getWebView()`，`setOnLongClickListener` 返回 true 吞掉长按（仅 `HitTestResult.EDIT_TEXT_TYPE` 输入框放行，保留选词/粘贴），再 `setOnCreateContextMenuListener((v,m,i)->{})` 双保险，任何情况下不弹原生上下文菜单。轻点/滚动不受影响。
 - 版本 0.5.10(15)→**0.5.11(16)**。注意：小米机 adb `input`/`monkey` 注入被 `INJECT_EVENTS` 拦截，**长按无法用脚本模拟**，只能靠用户真机长按确认；已验证 App 启动正常、轻点跳页正常（CDP dispatchTouchEvent 点击 `train-plan.html` 成功导航）。
 
 **5. 构建期修的两个坑**
@@ -270,7 +270,7 @@ node tools\build-apk.mjs debug     # 调试包
 - `.ml-chips` 是 `flex-wrap: nowrap`，接真数据多出一个「更早」就顶出屏幕 → 已在 shell.css 改成横向可滑
 
 ### 7.2 构建 / 工具
-- PATH 里**没有 npx**；node 在 `C:\Users\hojhz\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe`
+- PATH 里**没有 npx**；node 在 `<DSH运行时>\node\bin\node.exe`
 - cap 命令：`node node_modules\@capacitor\cli\bin\capacitor sync android`
 - **`gradle` 的 `signingConfigs` 必须写在 `buildTypes` 前面** —— Groovy DSL 顺序求值，反了报 `Could not get unknown property 'release' for SigningConfig container`
 - Node 里 `spawnSync('gradlew.bat')` 在 Windows 上直接失败（EINVAL）→ 必须走 `cmd /c gradlew.bat ...`
@@ -295,9 +295,9 @@ node tools\build-apk.mjs debug     # 调试包
 - 0.5.8 的 APK 文件 SHA-256：`54DA4E55687C73E8FA395FDE867D2554DA4253744268B13F376550C3C2D22BB7`（0.5.4 是 `FFAB8948B2ABCEE60FD7F46AD718149F00AEDC287856BFB5D650656649FB4E5A`，0.5.3 是 `81C63F338F629E0F39D737B7F580E664F156CB901AB750D995A03E338E0EBA05`，0.5.2 是 `BA50324CBF2CD778B0842D2086116F11FB542D27C2572F6742384FB62CCFFA33`）；签名证书 SHA-256：`1f5d138ab7f177231f22529b33aeb88ac4ba1288df32f2412050b99a52b3b3aa`（同一 keystore，覆盖安装不会冲突）。
 - **验签**（apksigner 不在 PATH，JDK 也要显式给）：
   ```powershell
-  $jdk='D:\shilian-build\toolchain\jdk-21.0.13.1+2'; $env:JAVA_HOME=$jdk; $env:PATH="$jdk\bin;$env:PATH"
-  & 'D:\shilian-build\toolchain\android-sdk\build-tools\35.0.0\apksigner.bat' verify --print-certs 'dist\食练-0.5.3-release.apk'
+  $jdk='<JDK路径>'; $env:JAVA_HOME=$jdk; $env:PATH="$jdk\bin;$env:PATH"
+  & '<Android SDK路径>\build-tools\35.0.0\apksigner.bat' verify --print-certs 'dist\食练-0.5.3-release.apk'
   ```
-  注意 `verify` 会以 exit code 1 结束并打一堆 `META-INF/... not protected by signature` 的 WARNING —— 那是 Gradle 打包的正常产物，不是签名失败。看 `Signer #1 certificate DN` 有没有打出来就够了（应为 `CN=Wang Xinxing, OU=Personal, O=Shilian, L=Langfang, ST=Hebei, C=CN`）。
+  注意 `verify` 会以 exit code 1 结束并打一堆 `META-INF/... not protected by signature` 的 WARNING —— 那是 Gradle 打包的正常产物，不是签名失败。看 `Signer #1 certificate DN` 有没有打出来就够了（应为 `CN=<姓名>, OU=Personal, O=Shilian, L=<城市>, ST=<省份>, C=CN`）。
 - **查包名/版本/应用名**：`aapt2.exe dump badging dist\xxx.apk`，同样在 `build-tools\35.0.0\` 下。
 - **本机 `adb devices` 一直是空的**（手机没插 / 没开 USB 调试），所以所有真机项都还没验过，别在文档里写成「已验证」。

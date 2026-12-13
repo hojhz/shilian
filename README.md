@@ -2,7 +2,7 @@
 
 一个给自己用的饮食 + 训练记录 App。H5 设计稿 + Capacitor 安卓壳，数据全部存本地，在线动作库和食物检索走公开 API。
 
-- 包名：`com.wangxin.shilian`
+- 包名：`com.hojhz.shilian`
 - 当前版本：`0.5.11`（versionCode 16）
 - 设计稿 26 屏，深色主题 `#18181B`
 
@@ -40,7 +40,7 @@ node tools/check-web.mjs  # 校验页面接线
 
 ### 换机器构建
 
-`tools/build-apk.mjs` 里的工具链路径优先读环境变量，未设置才用作者本机默认值。换机器时设这四个：
+`tools/build-apk.mjs` 里的工具链路径优先读环境变量（公开副本不内置本机默认值，四个都要设）。换机器时设这四个：
 
 ```bash
 export SHILIAN_JDK=/path/to/jdk-21
@@ -69,3 +69,35 @@ Windows PowerShell 用 `$env:SHILIAN_JDK = "..."`。Gradle 缓存目录（`GRADL
 - 天气：公开 API
 
 App 不上传任何个人数据；训练/饮食记录用 `localStorage` 存在设备本地。
+
+## 仓库里不包含什么
+
+`node_modules/`、`www/`、`dist/`、`.gradle/`、`app/build/`、`keystore/`、本机 `.npmrc` / `local.properties` 全部由 `.gitignore` 排除，都可重建或需本地单独备份。
+
+## License
+
+本项目采用 **MIT License**，完整文本见 [LICENSE](./LICENSE)。
+
+```text
+MIT License
+
+Copyright (c) 2026 食练 App 作者
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
