@@ -22,7 +22,6 @@
 
 **两个目录必须保持相邻**：`tools/build-web.mjs` 用 `../design-diet-fitness` 读设计源。clone 后别拆开。
 
-> 上传 GitHub 前先看 [GITHUB-UPLOAD.md](./GITHUB-UPLOAD.md)：可上传清单、硬红线与提交规范都在里面。
 
 ## 本地构建
 
@@ -46,21 +45,9 @@ node tools/check-web.mjs  # 校验页面接线
 export SHILIAN_JDK=/path/to/jdk-21
 export SHILIAN_SDK=/path/to/android-sdk
 export SHILIAN_GRADLE_BAT=/path/to/gradle-8.11.1/bin/gradle
-export SHILIAN_GRADLE_HOME=/path/to/gradle-cache   # 热缓存目录，别每次换
+export SHILIAN_GRADLE_HOME=/path/to/gradle-cache   # 热缓存目录
 ```
 
-Windows PowerShell 用 `$env:SHILIAN_JDK = "..."`。Gradle 缓存目录（`GRADLE_USER_HOME`）要固定，冷启动会慢近两分钟。
-
-> 绕过 gradle wrapper 是为了避开 `.zip.lck` 的「拒绝访问」问题，直接调已解压的 gradle。别改回 `./gradlew`。
-
-## 签名密钥（重要，仓库里没有）
-
-`.gitignore` 排除了这两个文件，它们只在你本机：
-
-- `shilian-app/android/keystore/shilian-release.jks`
-- `shilian-app/android/keystore.properties`（明文口令）
-
-**换机器 / 重装 / 清缓存前务必单独备份这两个文件**。丢了就无法用同一个签名覆盖安装，只能卸载重装、本地数据清空。装到新机器时把它们放回原路径即可。
 
 ## 在线数据源
 
