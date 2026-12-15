@@ -14,7 +14,7 @@
 | 渲染审计 + 缺陷修复                    | **已完成**，20 屏 × 375×812 全绿（见 6.0）                                                                                                                                                                                                                                                                                                                       |
 | 文案去微信化                         | **已完成**：静态 HTML 与运行时替换双管齐下（见 6.2）                                                                                                                                                                                                                                                                                                                      |
 | 应用图标 / 启动屏 / 主题色               | **已换成深色 #18181B**（原来是蓝底白字，与设计稿不符）                                                                                                                                                                                                                                                                                                                      |
-| 正式签名 APK                       | **已出包**：`shilian-app/dist/shilian-0.5.18-release.apk`（5.81 MB / 6,091,515 字节，versionCode 23，versionName **0.5.18**，包名 com.hojhz.shilian）——0.5.18 V2 应用内更新（DownloadManager + FileProvider，见 4.10）；0.5.17 App 内检查更新（GitHub Releases，见 4.9）；0.5.16 在线搜索限中国商品 + 3274 条中餐菜品（见 4.8）；0.5.15 品牌前缀（见 4.7）；0.5.14 份量弹窗（见 4.6）；0.5.13 搜索提速 + 食物库 1776 条（见 4.5）；GitHub Release 一律按实际版本号（App 的 versionName，如 0.5.15）命名和发布，不要自拟 1.0.x 号段。 |
+| 正式签名 APK                       | **已出包**：`shilian-app/dist/shilian-0.5.19-release.apk`（5.81 MB / 6,094,880 字节，versionCode 24，versionName **0.5.19**，包名 com.hojhz.shilian）——0.5.18 V2 应用内更新（DownloadManager + FileProvider，见 4.10）；0.5.17 App 内检查更新（GitHub Releases，见 4.9）；0.5.16 在线搜索限中国商品 + 3274 条中餐菜品（见 4.8）；0.5.15 品牌前缀（见 4.7）；0.5.14 份量弹窗（见 4.6）；0.5.13 搜索提速 + 食物库 1776 条（见 4.5）；GitHub Release 一律按实际版本号（App 的 versionName，如 0.5.15）命名和发布，不要自拟 1.0.x 号段。 |
 | 真机验证                           | **用户明确不需要**（2026-12-13：「不需要真机验收，不需要测试」）—— 出包即交付，不再跑 6.3 那套验收流程                                                                                                                                                                                                                                                                                         |
 
 ## 二、文件在哪
@@ -300,6 +300,14 @@ node tools\build-apk.mjs debug     # 调试包
 - 关于页 `about.html` 新增底部进度面板 `#abUpdSheet`（版本/说明/进度条/下载并安装/以后再说），`about.js` 在 `Capacitor.Plugins.Update` 可用时点「可更新」打开；没权限时提示并跳到「安装未知应用」设置页；非原生环境仍回退外链。
 - 版本 0.5.17(22)→**0.5.18(23)**。
 
+**4.11 【0.5.19 改】根治安卓手势返回「一步步回退」**
+
+- **根因**：24 屏是独立 HTML，页面间用 `location.href` / `a href` 跳转，WebView history 里压进「访问过的每一页」；系统手势返回走 `history.back()`，于是 今日→记录→搜索→加餐 点进去要原路退 4 次。审计确认 18 个 page 脚本是匿名 IIFE、共享脚本还 monkey-patch localStorage，**硬合并成单 document 切页会重复绑定/层层嵌套**，故不改多页结构。
+- **做法**：新增 `web/sl-nav.js`（`window.SLNav`，构建注入 HEAD_INJECT，在 shell.js 之前）。所有跳转统一走 `location.replace`，WebView history 永远一条；自建「返回目标栈」存 `sessionStorage['sl.nav.stack.v1']`，语义是「当前页按返回去哪」。`go()` 把当前页压栈、`tab` 切换/`reset` 清栈、`backTo(page)` 把目标页及其后中间页一起清掉、`back()` 弹栈顶跳转（tab 根退出、非 tab 回首页）。全局捕获 `a[href$=".html"]`，`.mp-back` 当返回。
+- **改造点**：`web/shell.js` 的 backButton 与 gate()、`web/sl-notify.js`、`pages/{goal-edit,me,meal-add,meal-search,remind,train-session,train-template}.js`、设计稿 `exercise-picker/train-day/onboarding.html` 的内联跳转，全部改成 SLNav 优先 + `location.replace` 兜底。
+- **验证**：Node 模拟栈流程 8 项全 PASS——记录流程保存后中间页清空、meal-log 返回一步到首页、训练完成栈清空回 tab 根、tab 切换/reset 清栈；`www/` 产物中裸 `location.href=` 仅剩导航层兜底一处。
+- 版本 0.5.18(23)→**0.5.19(24)**。
+
 **5. 构建期修的两个坑**
 
 - `[hidden]` 失效：`.chip{display:inline-flex}` 盖掉了浏览器默认 `[hidden]{display:none}`，导致「刷新」按钮在「本地常用」下照样显示。已在 `design-diet-fitness/app.css` 顶部加 `[hidden] { display: none !important; }`。
@@ -368,6 +376,7 @@ node tools\build-apk.mjs debug     # 调试包
 - 0.5.16 APK SHA-256：`E13750D56204FE7001F32B06D8B294872558DB6D6F20F0C54B2B4C18A839DB3F`（6,083,179 字节，versionCode 21 / versionName 0.5.16 / 包名 com.hojhz.shilian）。
 - 0.5.17 APK SHA-256：`F6FE5819E35336894D001AD58E2BC36CD2FD585A80297B791F4B2A9E84B3D44F`（6,085,783 字节，versionCode 22 / versionName 0.5.17 / 包名 com.hojhz.shilian）。
 - 0.5.18 APK SHA-256：`35214B7E28C6105818D6C061EDC35BEEAA368D08F756CCBA1891B900B37BA6B5`（6,091,515 字节，versionCode 23 / versionName 0.5.18 / 包名 com.hojhz.shilian）。
+- 0.5.19 APK SHA-256：`E23F15E094D5C791F4A743C5F2465D085536D0A43C090CCECE0986A3FB307481`（6,094,880 字节，versionCode 24 / versionName 0.5.19 / 包名 com.hojhz.shilian）。
 - 0.5.8 的 APK 文件 SHA-256：`54DA4E55687C73E8FA395FDE867D2554DA4253744268B13F376550C3C2D22BB7`（0.5.4 是 `FFAB8948B2ABCEE60FD7F46AD718149F00AEDC287856BFB5D650656649FB4E5A`，0.5.3 是 `81C63F338F629E0F39D737B7F580E664F156CB901AB750D995A03E338E0EBA05`，0.5.2 是 `BA50324CBF2CD778B0842D2086116F11FB542D27C2572F6742384FB62CCFFA33`）；签名证书 SHA-256：`1f5d138ab7f177231f22529b33aeb88ac4ba1288df32f2412050b99a52b3b3aa`（同一 keystore，覆盖安装不会冲突）。
 - **验签**（apksigner 不在 PATH，JDK 也要显式给）：
   ```powershell

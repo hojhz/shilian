@@ -74,7 +74,9 @@
         }
         if (window.SL && SL.haptic) SL.haptic('MEDIUM');
         if (window.toast) toast('已套用「' + d.nm + '」');
-        setTimeout(function () { location.href = 'train-plan.html'; }, 320);
+        setTimeout(function () {
+          if (window.SLNav) window.SLNav.backTo('train-plan.html'); else location.replace('train-plan.html');
+        }, 320);
       });
     });
 

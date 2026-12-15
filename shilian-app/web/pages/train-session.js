@@ -263,7 +263,9 @@
     if (el) el.textContent = '已结束 · 消耗 ' + burn + ' kcal';
     if (window.SL && SL.haptic) SL.haptic('HEAVY');
     toast('练完了 · 消耗 ' + burn + ' kcal，已计入今天');
-    setTimeout(function () { location.href = 'train-plan.html'; }, 900);
+    setTimeout(function () {
+      if (window.SLNav) window.SLNav.backTo('train-plan.html'); else location.replace('train-plan.html');
+    }, 900);
   }
 
   var endBtn = document.querySelector('.mp-actionbar .cta');

@@ -173,12 +173,12 @@
   function pick(m) {
     if (swap != null) {
       var old = day.ex[+swap];
-      if (!old) { location.href = doneUrl(); return; }
+      if (!old) { if (window.SLNav) SLNav.backTo('train-day.html', doneUrl()); else location.replace(doneUrl()); return; }
       old.id = m.id;
       if (m.eq === '自重' && old.kg > 0) old.kg = 0;
       PLAN.save(D);
       toast('换成「' + m.nm + '」');
-      location.href = doneUrl();
+      if (window.SLNav) SLNav.backTo('train-day.html', doneUrl()); else location.replace(doneUrl());
       return;
     }
     if (inDay(m.id)) {

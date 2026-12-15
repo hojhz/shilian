@@ -109,7 +109,8 @@
     var here = (location.pathname.split('/').pop() || '').toLowerCase();
     if (here === 'onboarding.html') return false;
     if (!D.needOnboard()) return false;
-    location.replace('onboarding.html');
+    if (g.SLNav) g.SLNav.go('onboarding.html', { reset: true });
+    else location.replace('onboarding.html');
     return true;
   }
 
@@ -163,11 +164,19 @@
     } catch (e) {}
   }
 
-  /* 安卓返回键：有 history 就后退，在首页则退出 */
+  /* 安卓返回键：统一交给 SLNav 的逻辑栈。
+   * 不再用 history.back() —— 那会按 WebView 里「访问过的每一页」一步步退；
+   * 现在所有跳转都走 location.replace，history 只有一条，返回由自建栈决定，
+   * 一步回到上一个逻辑页，在 tab 根则退出。 */
   if (P.App) {
     P.App.addListener('backButton', function (e) {
-      if (e && e.canGoBack) history.back();
-      else P.App.exitApp();
+      if (g.SLNav && typeof g.SLNav.back === 'function') {
+        g.SLNav.back();
+      } else if (e && e.canGoBack) {
+        history.back();
+      } else {
+        P.App.exitApp();
+      }
     });
   }
 

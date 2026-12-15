@@ -482,7 +482,8 @@
       if (PLAN && PLAN.apply) PLAN.apply(S.tpl);
     }
 
-    location.replace('index.html');
+    /* 引导是流程起点，完成后清空导航栈从首页开始 */
+    if (window.SLNav) SLNav.go('index.html', { reset: true }); else location.replace('index.html');
   }
 
   /* ---------- 事件 ---------- */

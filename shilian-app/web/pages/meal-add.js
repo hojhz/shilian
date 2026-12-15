@@ -268,7 +268,10 @@
       clearBasket();
       if (window.SL && SL.haptic) SL.haptic('MEDIUM');
       if (window.SLN && SLN.native) SLN.sync();
-      location.replace('meal-log.html?date=' + k);
+      /* 记录一餐是本流程终点：把 meal-log 之后的所有中间页从栈里清掉，
+       * 返回时一步回到饮食记录，不再退回到搜索/加餐那些页 */
+      if (window.SLNav) window.SLNav.backTo('meal-log.html', 'meal-log.html?date=' + k);
+      else location.replace('meal-log.html?date=' + k);
     });
   }
 
@@ -286,8 +289,9 @@
         });
         return;
       }
-      location.href = 'meal-search.html?grp=' + basket.grp + '&date=' + k +
+      var to = 'meal-search.html?grp=' + basket.grp + '&date=' + k +
         (label === '常吃' ? '&cat=常吃' : '');
+      if (window.SLNav) window.SLNav.go(to); else location.replace(to);
     });
   }
 

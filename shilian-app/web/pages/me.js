@@ -288,7 +288,7 @@
       if (firstSec) main.insertBefore(tip, firstSec);
       else main.appendChild(tip);
       tip.querySelector('button').addEventListener('click', function () {
-        location.href = 'data-export.html';
+        if (window.SLNav) window.SLNav.go('data-export.html'); else location.replace('data-export.html');
       });
     }
   }

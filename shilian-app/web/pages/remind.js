@@ -112,7 +112,9 @@
         save.textContent = (r && r.ok) ? '已保存 · ' + r.n + ' 条提醒'
           : (r && r.reason === 'denied') ? '已保存，通知权限没给' : '已保存';
         if (window.SL && SL.haptic) SL.haptic('MEDIUM');
-        setTimeout(function () { location.href = 'me.html'; }, 700);
+        setTimeout(function () {
+          if (window.SLNav) window.SLNav.backTo('me.html'); else location.replace('me.html');
+        }, 700);
       });
     });
   }

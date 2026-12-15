@@ -225,7 +225,11 @@
     if (!LN || !LN.addListener) return;
     LN.addListener('localNotificationActionPerformed', function (ev) {
       var page = ev && ev.notification && ev.notification.extra && ev.notification.extra.page;
-      if (page) location.href = page;
+      if (page) {
+        /* 通知跳转是新任务的入口，重置导航栈：从 tab 开始退回就退出 */
+        if (window.SLNav) window.SLNav.go(page, { reset: true });
+        else location.replace(page);
+      }
     });
   }
 

@@ -242,7 +242,11 @@
     if (op === 'up') { day.ex.splice(cur - 1, 0, day.ex.splice(cur, 1)[0]); }
     if (op === 'down') { day.ex.splice(cur + 1, 0, day.ex.splice(cur, 1)[0]); }
     if (op === 'del') { day.ex.splice(cur, 1); toast('已从这天删掉'); }
-    if (op === 'swap') { location.href = 'exercise-picker.html?d=' + encodeURIComponent(day.id) + '&swap=' + cur; return; }
+    if (op === 'swap') {
+      var to = 'exercise-picker.html?d=' + encodeURIComponent(day.id) + '&swap=' + cur;
+      if (window.SLNav) SLNav.go(to); else location.replace(to);
+      return;
+    }
     closeSheet();
     render();
   });

@@ -50,7 +50,9 @@
     b.items.push(item);
     try { localStorage.setItem(K_BASKET, JSON.stringify(b)); } catch (e) {}
     if (window.SL && SL.haptic) SL.haptic('LIGHT');
-    location.href = 'meal-add.html?grp=' + grp + '&date=' + k;
+    var to = 'meal-add.html?grp=' + grp + '&date=' + k;
+    /* 选完食物去加餐页：meal-add 保存时会把 meal-log 之后的中间页清掉 */
+    if (window.SLNav) window.SLNav.go(to); else location.replace(to);
   }
 
   function esc(s) {

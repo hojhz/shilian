@@ -175,7 +175,7 @@
         target: state.target, weekly: state.weekly, act: state.act
       });
       if (window.SLN) SLN.sync();
-      location.href = 'me.html';
+      if (window.SLNav) window.SLNav.go('me.html'); else location.replace('me.html');
     });
   }
 
