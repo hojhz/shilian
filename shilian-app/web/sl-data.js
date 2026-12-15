@@ -89,7 +89,28 @@
     return { id: r[0], nm: r[1], cat: r[2], kcal: r[3], p: r[4], c: r[5], f: r[6], g: r[7] };
   });
 
-  var CATS = ['常吃', '主食', '蛋白质', '蔬菜', '水果', '菜品', '零食'];
+  /* 扩展食物库：food-extra.js 先加载，window.SL_FOOD_EXTRA 是紧凑数组
+   * [foodCode, 名称, 分类, kcal, 蛋白, 碳水, 脂肪, 常用份量g, 拼音全拼, 拼音首字母, 别名] */
+  var EXTRA_FOOD = (g.SL_FOOD_EXTRA || []).map(function (r) {
+    return { id: 'cn-' + r[0], nm: r[1], cat: r[2], kcal: r[3], p: r[4], c: r[5], f: r[6], g: r[7],
+      py: r[8] || '', pyi: r[9] || '', alias: r[10] || '' };
+  });
+  if (EXTRA_FOOD.length) FOOD = FOOD.concat(EXTRA_FOOD);
+
+  /* 中餐菜品库：food-dish.js 先加载，window.SL_FOOD_DISH（列同 EXTRA_FOOD，id 已是 cdXXXX） */
+  var DISH_FOOD = (g.SL_FOOD_DISH || []).map(function (r) {
+    return { id: r[0], nm: r[1], cat: r[2], kcal: r[3], p: r[4], c: r[5], f: r[6], g: r[7],
+      py: r[8] || '', pyi: r[9] || '', alias: r[10] || '' };
+  });
+  if (DISH_FOOD.length) FOOD = FOOD.concat(DISH_FOOD);
+
+  /* 内置 62 条没有拼音字段 → food-extra.js 额外带一张名称→[全拼,首字母] 表 */
+  var FOOD_PY = g.SL_FOOD_PY || {};
+  FOOD.forEach(function (f) {
+    if (!f.py && FOOD_PY[f.nm]) { f.py = FOOD_PY[f.nm][0] || ''; f.pyi = FOOD_PY[f.nm][1] || ''; }
+  });
+
+  var CATS = ['常吃', '主食', '蛋白质', '蔬菜', '水果', '菜品', '零食', '饮品', '调味品'];
   var GRPS = [
     { id: 'breakfast', nm: '早餐' },
     { id: 'lunch',     nm: '午餐' },
@@ -442,6 +463,45 @@
   }
   loadRemoteFood();
 
+  /* ---------- 在线搜索的查询缓存 ----------
+   * 同词 7 天内直接回显，不再打网络；只存「查询 → 结果数组」和总数。
+   * REMOTE_FOOD 还是要塞一份：选完一条之后 food(id) 得能查到它。 */
+  var K_SEARCH_CACHE = 'sl.food.searchcache.v1';
+  var SEARCH_CACHE = {};
+  var SEARCH_CACHE_MS = 7 * 24 * 3600 * 1000;
+
+  function loadSearchCache() {
+    try {
+      var o = JSON.parse(localStorage.getItem(K_SEARCH_CACHE) || '{}');
+      if (o && typeof o === 'object' && !Array.isArray(o)) SEARCH_CACHE = o;
+    } catch (e) { SEARCH_CACHE = {}; }
+    Object.keys(SEARCH_CACHE).forEach(function (q) {
+      var e = SEARCH_CACHE[q];
+      if (e && Array.isArray(e.foods)) e.foods.forEach(function (f) { if (f && f.id) REMOTE_FOOD[f.id] = f; });
+    });
+  }
+
+  function searchCacheGet(q) {
+    q = String(q || '').trim().toLowerCase();
+    var e = SEARCH_CACHE[q];
+    if (!e || !Array.isArray(e.foods)) return null;
+    if (Date.now() - Number(e.at || 0) > SEARCH_CACHE_MS) { delete SEARCH_CACHE[q]; return null; }
+    return { foods: e.foods, total: Number(e.total) || e.foods.length };
+  }
+
+  function searchCachePut(q, foods, total) {
+    q = String(q || '').trim().toLowerCase();
+    if (!q || !Array.isArray(foods) || !foods.length) return;
+    SEARCH_CACHE[q] = { at: Date.now(), total: Number(total) || foods.length, foods: foods.slice(0, 200) };
+    var keys = Object.keys(SEARCH_CACHE);
+    if (keys.length > 30) {
+      keys.sort(function (a, b) { return (SEARCH_CACHE[a].at || 0) - (SEARCH_CACHE[b].at || 0); });
+      keys.slice(0, keys.length - 30).forEach(function (k) { delete SEARCH_CACHE[k]; });
+    }
+    try { localStorage.setItem(K_SEARCH_CACHE, JSON.stringify(SEARCH_CACHE)); } catch (e) {}
+  }
+  loadSearchCache();
+
   function food(id) {
     for (var i = 0; i < FOOD.length; i++) if (FOOD[i].id === id) return FOOD[i];
     var cf = customFood(id);
@@ -452,29 +512,53 @@
 
   function search(q, cat) {
     q = (q || '').trim();
-    /* 内置 + 自定义 一起搜；分类筛对两者都生效 */
+    /* 内置 + 自定义 + 扩展库 一起搜；分类筛对三者都生效 */
     var pool = FOOD.concat(CUSTOM_FOOD);
     if (cat && cat !== '常吃') pool = pool.filter(function (f) { return f.cat === cat; });
     if (!q) return pool.slice(0, 30);
-    var hit = pool.filter(function (f) { return f.nm.indexOf(q) >= 0; });
-    if (!hit.length) {
-      /* 拼音首字母 / 英文 id 兜底 */
-      var low = q.toLowerCase();
-      hit = pool.filter(function (f) { return f.id.indexOf(low) >= 0; });
-    }
-    return hit;
+
+    var ql = q.toLowerCase().replace(/\s+/g, '');
+    var scored = [];
+    pool.forEach(function (f) {
+      var nm = String(f.nm || '').toLowerCase().replace(/\s+/g, '');
+      var py = String(f.py || '').toLowerCase();
+      var pyi = String(f.pyi || '').toLowerCase();
+      var alias = String(f.alias || '').toLowerCase();
+      var score = -1;
+      if (nm === ql) score = 0;
+      else if (nm.indexOf(ql) === 0) score = 1;
+      else if (nm.indexOf(ql) >= 0) score = 2;
+      else if (alias && alias.indexOf(ql) >= 0) score = 2;
+      else if (py.indexOf(ql) === 0) score = 3;
+      else if (py.indexOf(ql) >= 0) score = 4;
+      else if (pyi.indexOf(ql) >= 0) score = 5;
+      else if (String(f.id).toLowerCase().indexOf(ql) >= 0) score = 6;
+      if (score >= 0) scored.push([score, f]);
+    });
+    scored.sort(function (a, b) {
+      if (a[0] !== b[0]) return a[0] - b[0];
+      var ar = /代表值/.test(a[1].nm) ? 0 : 1;
+      var br = /代表值/.test(b[1].nm) ? 0 : 1;
+      if (ar !== br) return ar - br;
+      return String(a[1].nm).length - String(b[1].nm).length;
+    });
+    return scored.map(function (x) { return x[1]; });
   }
 
-  /* Open Food Facts Search-a-licious 在线搜索；仅短关键词触发，由页面做节流。 */
-  function searchFoodOnline(q) {
+  /* Open Food Facts Search-a-licious 在线搜索。page 从 1 起，page_size 30；
+   * 返回 { foods, total, page }（total 是接口的 count，用来判断还有没有下一页）。 */
+  function searchFoodOnline(q, page, signal) {
     q = String(q || '').trim();
-    if (q.length < 2) return Promise.resolve([]);
-    var params = new URLSearchParams({ q: q, langs: 'zh,en', page: '1', page_size: '12',
+    page = Math.max(1, Number(page) || 1);
+    if (q.length < 2) return Promise.resolve({ foods: [], total: 0, page: page });
+    /* 只搜中国的商品：Search-a-licious 的 q 支持 Lucene 字段语法，countries 的标签写法是 en:china */
+    var qq = q + ' countries:"en:china"';
+    var params = new URLSearchParams({ q: qq, langs: 'zh,en', page: String(page), page_size: '30',
       fields: 'code,product_name,product_name_zh,product_name_en,brands,nutriments' });
     return fetch('https://search.openfoodfacts.org/search?' + params.toString(), {
-      method: 'GET', headers: { 'Accept': 'application/json' }
+      method: 'GET', headers: { 'Accept': 'application/json' }, signal: signal
     }).then(function (res) {
-      if (!res.ok) throw new Error('Open Food Facts HTTP ' + res.status);
+      if (!res.ok) { var err = new Error('Open Food Facts HTTP ' + res.status); err.status = res.status; throw err; }
       return res.json();
     }).then(function (data) {
       var hits = data && Array.isArray(data.hits) ? data.hits : [];
@@ -488,11 +572,13 @@
         var p = Number(n['proteins_100g']), c = Number(n['carbohydrates_100g']), f = Number(n['fat_100g']);
         var name = hit.product_name_zh || hit.product_name || hit.product_name_en || '';
         if (!hit.code || !name || !isFinite(kcal) || !isFinite(p) || !isFinite(c) || !isFinite(f)) return null;
-        var brands = Array.isArray(hit.brands) ? hit.brands.join(', ') : String(hit.brands || '');
+        var brands = (Array.isArray(hit.brands) ? hit.brands : String(hit.brands || '').split(','))
+          .map(function (b) { return String(b || '').replace(/^\s*xx\s*:\s*/i, '').trim(); })
+          .filter(Boolean).join(', ');
         return { id: 'off-' + hit.code, nm: name + (brands ? ' · ' + brands : ''), cat: '菜品', kcal: kcal, p: p, c: c, f: f, g: 100, source: 'Open Food Facts', code: String(hit.code) };
       }).filter(Boolean);
       rememberFoods(foods);
-      return foods;
+      return { foods: foods, total: Number(data && data.count) || foods.length, page: page };
     });
   }
 
@@ -708,10 +794,11 @@
   }
 
   function clearAll() {
-    [K_MEAL, K_WT, K_GOAL, K_SEED, K_PROF, K_GIRTH, K_CUSTOM_FOOD, 'sl.remind.v1', 'sl.basket.v1'].forEach(function (k) {
+    [K_MEAL, K_WT, K_GOAL, K_SEED, K_PROF, K_GIRTH, K_CUSTOM_FOOD, K_SEARCH_CACHE, 'sl.remind.v1', 'sl.basket.v1'].forEach(function (k) {
       try { localStorage.removeItem(k); } catch (e) {}
     });
     CUSTOM_FOOD = [];
+    SEARCH_CACHE = {};
   }
 
   /* ================= 首次运行 / 旧数据清理 =================
@@ -773,6 +860,7 @@
   g.SLD = {
     FOOD: FOOD, CATS: CATS, GRPS: GRPS,
     food: food, search: search, searchFoodOnline: searchFoodOnline, recent: recent,
+    searchCacheGet: searchCacheGet, searchCachePut: searchCachePut,
     saveFood: saveFood, removeFood: removeFood, customFoods: customFoods, customFood: customFood,
 
     today: today, dateKey: dateKey, parseKey: parseKey, addDays: addDays,

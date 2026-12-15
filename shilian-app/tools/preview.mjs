@@ -29,7 +29,7 @@ fs.writeFileSync(shellPath, shell);
 const seed = `
 (function () {
   var p = {
-    name: '示例用户', sex: 'm', age: 20, h: 175, kg0: 76.4, target: 70,
+    name: '王新兴', sex: 'm', age: 20, h: 175, kg0: 76.4, target: 70,
     weekly: 0.5, act: 1, tpl: 'ppl3', start: '', done: 1
   };
   var d = new Date(); d.setDate(d.getDate() - 24);

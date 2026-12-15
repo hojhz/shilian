@@ -12,7 +12,7 @@ const P = path.resolve(HERE, '..', '.preview');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAFUlEQVQoz2P8z8Dwn4GKgIlhFIwCAG3RAQ9n0pM9AAAAAElFTkSuQmCC';
 
-const PROF = { start: '2026-12-13', done: 1, name: '示例用户', sex: 'm', age: 21, h: 178, w: 70, act: 1.375, goalW: 68 };
+const PROF = { start: '2026-12-13', done: 1, name: '王新兴', sex: 'm', age: 21, h: 178, w: 70, act: 1.375, goalW: 68 };
 const GOAL = { kcal: 2100, p: 150, c: 220, f: 60 };
 const MEAL = {
   '2026-12-13': [

@@ -47,8 +47,18 @@
   .ms-plus .icon { width: 16px; height: 16px; }
   .ms-kcal { flex: none; font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 
-  .ms-portion { margin-top: 26px; }
-  .ms-portion .card { padding: 16px; }
+  .ms-portion { position: fixed; inset: 0; z-index: 80; display: none; }
+  .ms-portion[data-open="true"] { display: block; }
+  .ms-portion-bd { position: absolute; inset: 0; background: rgba(24, 24, 27, .42); }
+  .ms-portion .card {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-radius: 18px 18px 0 0; box-shadow: var(--shadow-lg);
+  }
+  .ms-portion-cancel {
+    display: block; width: 100%; height: 44px; margin-top: 6px;
+    border: 0; background: none; font: inherit; font-size: var(--text-md); color: var(--color-muted);
+  }
   .ms-portion-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
   .ms-portion-head h3 { font-size: var(--text-lg); font-weight: 600; letter-spacing: -.01em; }
   .ms-portion-head span { font-size: var(--text-xs); color: var(--color-muted); }
@@ -135,7 +145,8 @@
     </div>
   </section>
 
-  <section class="ms-portion" id="ms-portion">
+  <section class="ms-portion" id="ms-portion" role="dialog" aria-modal="true" aria-label="选择份量">
+    <div class="ms-portion-bd" data-portion-close></div>
     <div class="card">
       <div class="ms-portion-head">
         <h3>鸡胸肉</h3>
@@ -153,6 +164,7 @@
         <div><dt>脂肪</dt><dd class="num">4<small> g</small></dd></div>
       </dl>
       <a class="cta block" href="meal-add.html">加入 · 165 kcal</a>
+      <button class="ms-portion-cancel" type="button" data-portion-close>取消</button>
     </div>
   </section>
 </main>

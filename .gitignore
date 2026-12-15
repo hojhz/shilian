@@ -1,0 +1,54 @@
+# ============================================================
+# 食练 App · GitHub 仓库规则
+# 仓库根 = 当前目录（default-workspace）
+# 只上传食练两个目录，其余 DSH 运行文件 / 其他任务文件不进仓库
+# 两个目录保持相邻 —— 构建脚本 build-web.mjs 依赖 ../design-diet-fitness
+# ============================================================
+
+# 默认排除根层所有条目
+/*
+
+# —— 白名单：食练项目 ——
+!/.gitignore
+!/README.md
+!/LICENSE
+!/design-diet-fitness/
+!/shilian-app/
+
+# ---------- design-diet-fitness（设计源）----------
+design-diet-fitness/*.bak
+design-diet-fitness/*.tmp
+design-diet-fitness/*.orig
+
+# ---------- shilian-app（安卓工程）----------
+# 依赖（体积大，用 pnpm install 重建）
+shilian-app/node_modules/
+shilian-app/.dsh-project-memory/
+shilian-app/.gradle-home/
+
+# 构建产物（用 npm run apk 重建）
+shilian-app/www/
+shilian-app/dist/
+shilian-app/.preview/
+shilian-app/.preview-empty/
+shilian-app/_apk_build.log
+shilian-app/.toolchain/
+shilian-app/android/.gradle/
+shilian-app/android/build/
+shilian-app/android/app/build/
+
+# Capacitor 同步时自动生成的目录/文件
+shilian-app/android/capacitor-cordova-android-plugins/
+shilian-app/android/app/src/main/assets/public/
+shilian-app/android/app/src/main/assets/capacitor.config.json
+shilian-app/android/app/src/main/assets/capacitor.plugins.json
+shilian-app/android/app/src/main/res/xml/config.xml
+
+# 本机环境配置（含绝对路径，换机器无效）
+shilian-app/.npmrc
+shilian-app/android/local.properties
+
+# —— 签名私钥与口令：本地保留，绝不进仓库 ——
+# 换机器/重装需要自己单独备份这两个文件，否则无法覆盖安装
+shilian-app/android/keystore/
+shilian-app/android/keystore.properties

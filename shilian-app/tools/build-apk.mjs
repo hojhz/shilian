@@ -66,12 +66,26 @@ run(process.execPath, [path.join(APP, 'node_modules', '@capacitor', 'cli', 'bin'
 /* 3. gradle —— 绕过 wrapper，直接调已解压的 gradle.bat */
 run(GRADLE_BAT, [`assemble${TYPE}`, '--console=plain'], ANDROID);
 
-/* 4. 报出产物 */
+/* 4. 报出产物，并归档一份到 dist/（只生成这一个：shilian-<version>-<type>.apk） */
 const outDir = path.join(ANDROID, 'app', 'build', 'outputs', 'apk', TYPE.toLowerCase());
 if (fs.existsSync(outDir)) {
+  // 版本号以 android/app/build.gradle 的 versionName 为准（唯一来源，同 build-web 的 SL_VER）
+  let version = '0.0.0';
+  try {
+    const g = fs.readFileSync(path.join(APP, 'android/app/build.gradle'), 'utf8');
+    const m = g.match(/versionName\s+"([^"]+)"/);
+    if (m) version = m[1];
+  } catch { /* 读不到就用占位版本 */ }
+  const distDir = path.join(APP, 'dist');
+  fs.mkdirSync(distDir, { recursive: true });
+
   for (const f of fs.readdirSync(outDir).filter((n) => n.endsWith('.apk'))) {
     const p = path.join(outDir, f);
     const mb = (fs.statSync(p).size / 1048576).toFixed(2);
     console.log(`\n✓ ${p}  (${mb} MB)`);
+
+    const dest = path.join(distDir, `shilian-${version}-${TYPE.toLowerCase()}.apk`);
+    fs.copyFileSync(p, dest);
+    console.log(`  已归档 → ${dest}`);
   }
 }

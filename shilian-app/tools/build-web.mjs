@@ -146,6 +146,8 @@ const APP_VER = (() => {
 const HEAD_INJECT = `<link rel="stylesheet" href="shell.css">
 <script>window.SL_VER=${JSON.stringify(APP_VER)};</script>
 <script src="store.js"></script>
+<script src="food-extra.js"></script>
+<script src="food-dish.js"></script>
 <script src="sl-data.js"></script>
 <script src="sl-photo.js"></script>
 <script src="sl-health.js"></script>
