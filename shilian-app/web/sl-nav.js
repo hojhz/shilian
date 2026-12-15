@@ -1,27 +1,22 @@
-/* 食练 · 统一导航层 SLNav
+/* 食练 · 统一导航层 SLNav（重建版）
  *
- * 根治安卓「手势返回按访问顺序一步步回退」。
+ * 目标：返回行为符合直觉，不让栈被同页操作污染。
  *
- * 根因：24 屏是独立 HTML，页面间用 location.href / a href 跳转，WebView 的
- * history 栈里留下「访问过的每一页」；系统手势返回走 history.back()，
- * 于是 今日→记录→搜索→加餐→选份量 点进去，就要原路退 5 次。
- *
- * 根治做法（保留各页独立 document，不硬合并 SPA）：
- *   1. 所有页内跳转统一走 location.replace —— WebView history 永远只有一条，
- *      canGoBack 恒为 false，系统返回不再逐条退 WebView 历史。
- *   2. 自己维护「返回目标栈」存 sessionStorage（同源跨页保留）。
- *      go(A→B) 把 A 压栈；back() 弹栈顶并跳过去；tab 切换清空栈。
- *   3. 系统返回键 backButton 不再 history.back()，改走 SLNav.back()。
- *   4. 全局捕获 a[href$=".html"] 统一走 go；.mp-back 视作返回。
- *
- * 栈语义：栈里存的是「当前页按返回应去哪」，栈顶就是返回目标，不含当前页。
+ * 关键规则：
+ *   1. 所有跳转走 location.replace —— WebView history 永远一条，系统返回不逐条退网页。
+ *   2. 自建「返回目标栈」存 sessionStorage，语义 = 当前页按返回去哪，不含当前页。
+ *   3. 同页操作（换日期 / 换分栏 / 换周 / 同页锚点）不压栈、不清栈，只 replace 刷新数据。
+ *   4. 跨 tab 才清栈；用一次性标记区分「切 tab」与「同页 reload」，reload 不清栈。
+ *   5. 返回箭头 .mp-back 优先用自己声明的 href；没有才弹栈。
+ *   6. 捕获阶段 preventDefault + stopImmediatePropagation，杜绝「一次点击两次导航」。
  */
 (function (g) {
   'use strict';
 
   var SK = 'sl.nav.stack.v1';
+  var MK = 'sl.nav.tabswitch.v1';       /* 一次性标记：本次加载是否由跨 tab 导航触发 */
   var TABS = ['index.html', 'train-plan.html', 'data-trend.html', 'me.html'];
-  var TRANSIENT = ['onboarding.html'];   /* 返回时跳过的瞬时页 */
+  var TRANSIENT = ['onboarding.html'];
 
   var CAP = g.Capacitor;
   var isNative = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
@@ -32,7 +27,7 @@
   }
   function full() {
     var f = location.pathname.split('/').pop() || 'index.html';
-    return f + location.search;
+    return f + location.search + location.hash;
   }
   function name(url) {
     return String(url || '').split('?')[0].split('#')[0].toLowerCase();
@@ -48,48 +43,73 @@
   function write(stack) {
     try { sessionStorage.setItem(SK, JSON.stringify(stack)); } catch (e) {}
   }
+  function markTabSwitch() {
+    try { sessionStorage.setItem(MK, '1'); } catch (e) {}
+  }
+  function consumeTabSwitch() {
+    try {
+      var v = sessionStorage.getItem(MK);
+      if (v) sessionStorage.removeItem(MK);
+      return !!v;
+    } catch (e) { return false; }
+  }
   function nav(url) {
     if (location.replace) location.replace(url);
     else location.href = url;
   }
 
-  /** 前进：当前页压栈作返回目标；tab 切换 / reset 则清空栈 */
+  /** 前进。同页操作不压栈；跨 tab 清栈并打标记；普通下钻压当前页。 */
   function go(url, opts) {
     opts = opts || {};
+    var cur = full();
+    var here = name(url);
+
+    /* 同页锚点：只改 hash，不导航、不动栈 */
+    if (here === file() && url.indexOf('#') >= 0 && url.split('#')[0].indexOf('?') < 0) {
+      try { history.replaceState(null, '', url); } catch (e) { location.hash = url.split('#')[1]; }
+      return;
+    }
+    /* 同页换参数（日期/分栏/周/动作）：replace 刷新数据，但不压栈、不清栈 */
+    if (here === file()) { nav(url); return; }
+
     var s = read();
     if (opts.reset || isTab(url)) {
       s = [];
+      if (isTab(url)) markTabSwitch();
     } else {
-      var here = full();
-      if (!s.length || s[s.length - 1] !== here) s.push(here);
+      if (!s.length || s[s.length - 1] !== cur) s.push(cur);
     }
     write(s);
     nav(url);
   }
 
-  /** 短路跳转：替换当前页，不改变返回目标栈 */
-  function replace(url) {
-    nav(url);
-  }
+  /** 短路跳转：替换当前页，不改变栈 */
+  function replace(url) { nav(url); }
 
-  /** 回到流程里的某一页：目标页成为当前页，它的返回目标是栈里它前面的那一项。
-   *  例：栈=[index, meal-log, meal-search]，backTo(meal-log) 后当前页是 meal-log，
-   *      栈应变 [index] —— 再返回就回 index，不会退回 meal-search/meal-log 自己。 */
+  /** 回到流程里的某页：目标成为当前页，它之后的中间页从栈里清掉。
+   *  精确匹配完整 URL 优先，退化到文件名匹配；找不到不清空整栈。 */
   function backTo(fileUrl, targetUrl) {
     var s = read();
+    var target = targetUrl || fileUrl;
     var fname = name(fileUrl);
     var idx = -1;
     for (var i = s.length - 1; i >= 0; i--) {
-      if (name(s[i]) === fname) { idx = i; break; }
+      if (s[i] === target) { idx = i; break; }
     }
-    if (idx >= 0) s.length = idx;        /* 丢掉目标页本身及其后所有中间页 */
-    else s = [];                         /* 栈里找不到，当前页没有更深的返回目标 */
+    if (idx < 0) {
+      for (var j = s.length - 1; j >= 0; j--) {
+        if (name(s[j]) === fname) { idx = j; break; }
+      }
+    }
+    if (idx >= 0) s.length = idx;          /* 丢掉目标自身及其后所有中间页 */
+    /* 找不到时保留原栈，不清空 —— 避免流程上下文丢失 */
     write(s);
-    nav(targetUrl || fileUrl);
+    nav(target);
   }
 
-  /** 返回：弹一个返回目标跳过去；栈空时 tab 根退出、其它页回首页 */
-  function back() {
+  /** 返回：弹一个返回目标。栈空时 tab 根退出，其它页回首页。 */
+  function back(explicitTarget) {
+    if (explicitTarget && /\.html/.test(explicitTarget)) { backTo(explicitTarget); return; }
     var s = read();
     var prev = null;
     while (s.length) {
@@ -97,7 +117,11 @@
       if (TRANSIENT.indexOf(name(p)) < 0) { prev = p; break; }
     }
     write(s);
-    if (prev) { nav(prev); return; }
+    if (prev) {
+      if (prev === full()) return;         /* 目标是当前页，只弹栈不导航 */
+      nav(prev);
+      return;
+    }
     if (isTab(file())) {
       if (App && App.exitApp) App.exitApp();
       else history.go(-1);
@@ -106,16 +130,14 @@
     }
   }
 
-  /** 页面加载时规整栈：tab 是根清空；非 tab 且栈空则给个回首页的兜底 */
+  /** 页面加载时规整栈：只有「跨 tab 切来」才清栈；reload / 同页刷新保留栈。 */
   function init() {
-    if (isTab(file())) write([]);
-    else {
-      var s = read();
-      if (!s.length) { s.push('index.html'); write(s); }
-    }
+    if (consumeTabSwitch()) { write([]); return; }
+    var s = read();
+    if (!isTab(file()) && !s.length) { s.push('index.html'); write(s); }
   }
 
-  /** 全局捕获指向 .html 的链接，统一走导航层 */
+  /** 全局捕获 .html 链接。capture + 立即停止传播，杜绝双导航。 */
   function bindLinks() {
     document.addEventListener('click', function (e) {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -125,21 +147,21 @@
       if (!/\.html(\?|#|$)/.test(href)) return;
       if (a.target && a.target !== '_self') return;
       e.preventDefault();
-      if (a.classList.contains('mp-back')) back();
-      else go(href);
+      e.stopImmediatePropagation();
+      if (a.classList.contains('mp-back')) {
+        /* 优先用箭头自己声明的目标；缺省才弹栈 */
+        var hasHref = href && /\.html/.test(href) && name(href) !== file();
+        back(hasHref ? href : null);
+      } else {
+        go(href);
+      }
     }, true);
   }
 
   g.SLNav = {
-    go: go,
-    replace: replace,
-    backTo: backTo,
-    back: back,
-    init: init,
-    bindLinks: bindLinks,
-    isTab: isTab,
-    isNative: isNative,
-    stack: read,
+    go: go, replace: replace, backTo: backTo, back: back,
+    init: init, bindLinks: bindLinks, isTab: isTab, isNative: isNative,
+    stack: read, full: full,
     clear: function () { write([]); }
   };
 
