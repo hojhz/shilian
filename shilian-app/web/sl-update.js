@@ -63,6 +63,19 @@
       apks[0];
   }
 
+  /* 更新说明优先用 App 内 changelog 的大白话（用户维护的那份），
+   * release.body 只是技术兜底。这样用户看到的是「这版改了啥」而不是 git 术语。 */
+  function notesFor(ver, rel) {
+    var cl = (g.SL_CHANGELOG && Array.isArray(g.SL_CHANGELOG)) ? g.SL_CHANGELOG : [];
+    for (var i = 0; i < cl.length; i++) {
+      if (cl[i] && cl[i].v === ver) {
+        var items = Array.isArray(cl[i].items) ? cl[i].items : [];
+        if (items.length) return items.join('\n');
+      }
+    }
+    return String((rel && rel.body) || '').replace(/\r/g, '').trim().slice(0, 600);
+  }
+
   function fromRelease(rel) {
     var ver = String((rel && rel.tag_name) || '').replace(/^v/i, '').trim();
     if (!ver) throw new Error('bad release tag');
@@ -76,7 +89,7 @@
       digest: asset.digest || '',
       size: asset.size || 0,
       sizeText: mb(asset.size || 0),
-      notes: String(rel.body || '').replace(/\r/g, '').trim().slice(0, 600),
+      notes: notesFor(ver, rel),
       releaseUrl: rel.html_url || RELEASES
     };
   }

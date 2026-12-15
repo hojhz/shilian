@@ -53,6 +53,7 @@
     var updCancel = document.getElementById('abUpdCancel');
     var updTarget = null;
     var updDownloading = false;
+    var updAction = null;   /* 主按钮当前动作：下载 / 去设置 / 打开浏览器 */
 
     if (updatePlugin && typeof updatePlugin.addListener === 'function') {
       try {
@@ -60,9 +61,17 @@
           if (!updSheet || updSheet.hidden) return;
           var pct = Math.max(0, Math.min(100, Math.round((p && p.percent) || 0)));
           if (updBarEl) updBarEl.style.width = pct + '%';
-          if (updStEl && p && p.total > 0) {
-            updStEl.textContent = '正在下载 ' + pct + '% · ' +
-              (p.done / 1048576).toFixed(1) + ' / ' + (p.total / 1048576).toFixed(1) + ' MB';
+          if (!updStEl || !p) return;
+          if (p.phase === 'switching') {
+            updStEl.textContent = '这个源太慢，正在换一个下载通道…';
+          } else if (p.phase === 'downloading') {
+            var src = typeof p.source === 'number' ? '（通道 ' + (p.source + 1) + '）' : '';
+            if (p.total > 0) {
+              updStEl.textContent = '正在下载 ' + src + ' ' + pct + '% · ' +
+                (p.done / 1048576).toFixed(1) + ' / ' + (p.total / 1048576).toFixed(1) + ' MB';
+            } else {
+              updStEl.textContent = '正在连接下载通道 ' + src + '…';
+            }
           }
         });
         if (listenRet && listenRet.catch) listenRet.catch(function () {});
@@ -78,6 +87,7 @@
       if (updBarEl) updBarEl.style.width = '0%';
       if (updStEl) updStEl.textContent = '准备下载…';
       if (updGo) { updGo.disabled = false; updGo.textContent = '下载并安装'; }
+      updAction = beginNativeUpdate;
       if (updCancel) updCancel.disabled = false;
       updDownloading = false;
       return true;
@@ -110,14 +120,17 @@
           if (updStEl) updStEl.textContent = '已打开系统安装器，请点「安装」';
         }).catch(function (err) {
           updDownloading = false;
-          if (updGo) { updGo.disabled = false; updGo.textContent = '重新下载'; }
           if (updCancel) updCancel.disabled = false;
           var msg = (err && (err.message || err.code)) || '未知错误';
           if (msg.indexOf('NEED_INSTALL_PERMISSION') >= 0 || (err && err.code === 'NEED_INSTALL_PERMISSION')) {
-            if (updStEl) updStEl.textContent = '需要允许「安装未知应用」才能安装';
-            try { updatePlugin.openInstallSettings(); } catch (e2) {}
+            if (updGo) { updGo.disabled = false; updGo.textContent = '去设置'; }
+            updAction = function () { try { updatePlugin.openInstallSettings(); } catch (e2) {} };
+            if (updStEl) updStEl.textContent = '需要允许「安装未知应用」，开一次以后就不用管了';
           } else {
-            if (updStEl) updStEl.textContent = '下载失败：' + msg;
+            /* 全部下载通道失败：给浏览器下载兜底，别让用户卡死 */
+            if (updGo) { updGo.disabled = false; updGo.textContent = '用浏览器打开下载页'; }
+            updAction = function () { if (s.releaseUrl) location.href = s.releaseUrl; };
+            if (updStEl) updStEl.textContent = '下载通道都不通，可在浏览器里打开下载页手动安装';
           }
         });
       }
@@ -126,9 +139,10 @@
         Promise.resolve(updatePlugin.checkInstallPermission()).then(function (r) {
           if (!r || !r.granted) {
             updDownloading = false;
-            if (updGo) updGo.disabled = false;
+            if (updGo) { updGo.disabled = false; updGo.textContent = '去设置'; }
+            updAction = function () { try { updatePlugin.openInstallSettings(); } catch (e) {} };
             if (updCancel) updCancel.disabled = false;
-            if (updStEl) updStEl.textContent = '需要允许「安装未知应用」才能安装';
+            if (updStEl) updStEl.textContent = '先允许「安装未知应用」，开一次以后就不用管了';
             try { updatePlugin.openInstallSettings(); } catch (e) {}
             return;
           }
@@ -139,7 +153,7 @@
       }
     }
 
-    if (updGo) updGo.addEventListener('click', beginNativeUpdate);
+    if (updGo) updGo.addEventListener('click', function () { if (updAction) updAction(); });
     if (updCancel) updCancel.addEventListener('click', closeUpdateSheet);
     if (updSheet) {
       updSheet.addEventListener('click', function (e) {

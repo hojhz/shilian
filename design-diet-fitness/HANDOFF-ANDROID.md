@@ -14,7 +14,7 @@
 | 渲染审计 + 缺陷修复                    | **已完成**，20 屏 × 375×812 全绿（见 6.0）                                                                                                                                                                                                                                                                                                                       |
 | 文案去微信化                         | **已完成**：静态 HTML 与运行时替换双管齐下（见 6.2）                                                                                                                                                                                                                                                                                                                      |
 | 应用图标 / 启动屏 / 主题色               | **已换成深色 #18181B**（原来是蓝底白字，与设计稿不符）                                                                                                                                                                                                                                                                                                                      |
-| 正式签名 APK                       | **已出包**：`shilian-app/dist/shilian-0.5.22-release.apk`（5.81 MB / 6,097,267 字节，versionCode 27，versionName **0.5.22**，包名 com.hojhz.shilian）——0.5.18 V2 应用内更新（DownloadManager + FileProvider，见 4.10）；0.5.17 App 内检查更新（GitHub Releases，见 4.9）；0.5.16 在线搜索限中国商品 + 3274 条中餐菜品（见 4.8）；0.5.15 品牌前缀（见 4.7）；0.5.14 份量弹窗（见 4.6）；0.5.13 搜索提速 + 食物库 1776 条（见 4.5）；GitHub Release 一律按实际版本号（App 的 versionName，如 0.5.15）命名和发布，不要自拟 1.0.x 号段。 |
+| 正式签名 APK                       | **已出包**：`shilian-app/dist/shilian-0.5.23-release.apk`（5.82 MB / 6,098,507 字节，versionCode 28，versionName **0.5.23**，包名 com.hojhz.shilian）——0.5.18 V2 应用内更新（DownloadManager + FileProvider，见 4.10）；0.5.17 App 内检查更新（GitHub Releases，见 4.9）；0.5.16 在线搜索限中国商品 + 3274 条中餐菜品（见 4.8）；0.5.15 品牌前缀（见 4.7）；0.5.14 份量弹窗（见 4.6）；0.5.13 搜索提速 + 食物库 1776 条（见 4.5）；GitHub Release 一律按实际版本号（App 的 versionName，如 0.5.15）命名和发布，不要自拟 1.0.x 号段。 |
 | 真机验证                           | **用户明确不需要**（2026-12-13：「不需要真机验收，不需要测试」）—— 出包即交付，不再跑 6.3 那套验收流程                                                                                                                                                                                                                                                                                         |
 
 ## 二、文件在哪
@@ -335,6 +335,16 @@ node tools\build-apk.mjs debug     # 调试包
 - 给用户：修好了两个大问题——往回退不再乱跳，录食物从第二次开始也能正常用了（之前是记过一次之后搜索页会出错）
 - 版本 0.5.20(25)→**0.5.21(26)→0.5.22(27)**。
 
+**4.15 【0.5.23 改】重写 App 内更新（之前是摆设）**
+
+- **诊断（MuMu 真机 + curl 实测）**：`SLU.check(true)` 能拿到 0.5.22，但原生 `downloadAndInstall` 卡死——DownloadManager 直连 GitHub `release-assets.githubusercontent.com` 在国内 70s 无任何字节、下载目录空；`UpdatePlugin` 的轮询只认 SUCCESSFUL/FAILED，卡在 PENDING/RUNNING 就无限等、无超时、无提示。且 release notes 只显示「食练 0.5.22。」（`release.mjs` 用 CLI 参数优先，没带上 changelog 大白话）。当前版本=线上版本时永远「已是最新」，V2 下载面板用户从没见过。
+- **UpdatePlugin.java 重写**：多镜像回退——`{url}`（官方直链）→ `ghfast.top` → `gh-proxy.com` → `ghproxy.net`；每个源 60s 总超时 + 30s 无字节进展即判失败换下一个；`downloadProgress` 事件带 `source/phase( downloading|switching )/percent/done/total`；下载目录 `external-files/Download/updates/`，SHA-256 校验通过才用 FileProvider + ACTION_VIEW 拉起系统安装器；权限不足 reject `NEED_INSTALL_PERMISSION`。
+- **`sl-update.js`**：`notesFor(ver, rel)` 优先从 `window.SL_CHANGELOG` 取对应版本的大白话 items，`rel.body` 仅兜底。
+- **`about.js` 更新面板**：进度条按通道/百分比/大小实时显示，换通道时提示「正在换一个下载通道」；权限不足→按钮变「去设置」；所有通道失败→按钮变「用浏览器打开下载页」（external 浏览器能走系统代理，比 DownloadManager 稳），面板文案用大白话。主按钮动作改为可变 `updAction`，避免 addEventListener 与 onclick 双触发。
+- **验证**：Java/JS 语法检查通过；真机下载链路（多源+超时+校验）需在有新版时实测。首次安装仍需用户在系统设置里授权一次「安装未知应用」。
+- 给用户：更新功能重写了——下载会自动换通道、卡住不再干等，失败会给你浏览器下载的备用办法
+- 版本 0.5.22(27)→**0.5.23(28)**。
+
 **5. 构建期修的两个坑**
 
 - `[hidden]` 失效：`.chip{display:inline-flex}` 盖掉了浏览器默认 `[hidden]{display:none}`，导致「刷新」按钮在「本地常用」下照样显示。已在 `design-diet-fitness/app.css` 顶部加 `[hidden] { display: none !important; }`。
@@ -407,6 +417,7 @@ node tools\build-apk.mjs debug     # 调试包
 - 0.5.20 APK SHA-256：`3001D8BB2DB56B913E7294EC859E6DF5D3F9453CD0C81F67ED3B54E1894A1268`（6,096,367 字节，versionCode 25 / versionName 0.5.20 / 包名 com.hojhz.shilian）。
 - 0.5.21 APK SHA-256：`DE633B78DF70BA17C3BC133A359254AB1E383C6AAAB8339471BDEDAFEA5A4F79`（6,096,655 字节，versionCode 26 / versionName 0.5.21 / 包名 com.hojhz.shilian）。
 - 0.5.22 APK SHA-256：`22B151E518A2AE384E7C5BCC930602A6AC307F31031C457B7D85FBEBEF28CD62`（6,097,267 字节，versionCode 27 / versionName 0.5.22 / 包名 com.hojhz.shilian）。
+- 0.5.23 APK SHA-256：`0E9502E80C9368FA429C548FCAA8B7A48BB586B76CCBD76D958AF9C814DF0F65`（6,098,507 字节，versionCode 28 / versionName 0.5.23 / 包名 com.hojhz.shilian）。
 - 0.5.8 的 APK 文件 SHA-256：`54DA4E55687C73E8FA395FDE867D2554DA4253744268B13F376550C3C2D22BB7`（0.5.4 是 `FFAB8948B2ABCEE60FD7F46AD718149F00AEDC287856BFB5D650656649FB4E5A`，0.5.3 是 `81C63F338F629E0F39D737B7F580E664F156CB901AB750D995A03E338E0EBA05`，0.5.2 是 `BA50324CBF2CD778B0842D2086116F11FB542D27C2572F6742384FB62CCFFA33`）；签名证书 SHA-256：`1f5d138ab7f177231f22529b33aeb88ac4ba1288df32f2412050b99a52b3b3aa`（同一 keystore，覆盖安装不会冲突）。
 - **验签**（apksigner 不在 PATH，JDK 也要显式给）：
   ```powershell
