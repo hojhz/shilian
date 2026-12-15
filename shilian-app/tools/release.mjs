@@ -125,6 +125,64 @@ function latestNotes(version) {
   return out.join('\n').trim().slice(0, 8000);
 }
 
+/* 关于页「更新内容」自动滚动：
+ * 只从 HANDOFF 当前版本段落里的「- 给用户：xxx」行取大白话（有一条写一版），
+ * 不照搬 release 的技术说明。没有标记行就不新增，只做裁剪。
+ * 数组始终保留最近 5 个版本。 */
+function syncChangelog(meta) {
+  const file = path.join(APP, 'web/sl-changelog.js');
+  if (!fs.existsSync(file)) return;
+  const text = read(file);
+  const anchor = 'window.SL_CHANGELOG = ';
+  const at = text.indexOf(anchor);
+  if (at < 0) { console.warn('\n⚠ sl-changelog.js 没找到赋值，跳过更新内容同步'); return; }
+  const open = text.indexOf('[', at + anchor.length);
+  let depth = 0, close = -1;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '[') depth++;
+    else if (text[i] === ']') { depth--; if (depth === 0) { close = i; break; } }
+  }
+  if (open < 0 || close < 0) return;
+
+  let list = [];
+  /* 数据源是 JS 字面量（可能用单引号），用 Function 求值比 JSON.parse 稳。
+   * 内容来自本地受信任的 web/sl-changelog.js，不接受任何外部输入。 */
+  try {
+    const val = new Function('return ' + text.slice(open, close + 1))();
+    list = Array.isArray(val) ? val : [];
+  } catch (e) {
+    console.warn('\n⚠ sl-changelog.js 解析失败，跳过更新内容同步：' + e.message);
+    return;
+  }
+
+  /* 找 HANDOFF 当前版本段落里的「给用户」行 */
+  const hf = path.join(ROOT, 'design-diet-fitness/HANDOFF-ANDROID.md');
+  let items = [];
+  if (fs.existsSync(hf)) {
+    const lines = read(hf).split('\n');
+    const esc = meta.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const start = lines.findIndex((l) => new RegExp(`^\\*\\*4\\.\\d+ 【${esc} 改】`).test(l));
+    if (start >= 0) {
+      for (let i = start + 1; i < lines.length; i++) {
+        if (/^\*\*|^### |^## /.test(lines[i])) break;
+        const m = /^-\s*给用户[：:]\s*(.+)$/.exec(lines[i].trim());
+        if (m) items.push(m[1].trim());
+      }
+    }
+  }
+
+  /* 去掉同版本旧条目；有新说法就插到最前 */
+  list = list.filter((x) => x && x.v !== meta.version);
+  if (items.length) {
+    list.unshift({ v: meta.version, d: localDate(), items: items });
+  }
+  list = list.slice(0, 5);
+  const js = text.slice(0, open) + JSON.stringify(list, null, 2) + text.slice(close + 1);
+  write(file, js);
+  if (items.length) console.log(`\n更新内容：已写入 ${meta.version}（${items.length} 条），保留最近 ${list.length} 个版本`);
+  else console.log(`\n更新内容：无「给用户」标记，仅保留最近 ${list.length} 个版本`);
+}
+
 /* 只改能唯一识别的版本/哈希/链接，不改人工写的功能说明。 */
 function syncDocs(meta, bytes, hash) {
   const changed = [];
@@ -223,6 +281,7 @@ const notes = cliNotes || latestNotes(meta.version) || `食练 ${meta.version}�
 const notesFile = path.join(os.tmpdir(), `shilian-release-notes-${meta.version}.md`);
 
 syncDocs(meta, bytes, hash);
+syncChangelog(meta);
 write(notesFile, notes + '\n');
 
 try {

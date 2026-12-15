@@ -217,21 +217,35 @@
   if (log) {
     var meals = D ? Object.keys(D.allMeals()).length : 0;
     var w = D ? D.weights().length : 0;
-    log.innerHTML =
-      '<div class="ab-log-h"><b>' + VER + '</b><span>本地版 · ' +
-      new Date().getFullYear() + ' 年 ' + (new Date().getMonth() + 1) + ' 月</span></div>' +
-      '<ul>' +
-      '<li>新增：在线动作库（free-exercise-db，按「胸/背/腿/肩/手臂/核心」筛选，可刷新缓存）</li>' +
-      '<li>新增：自定义食物，自己填热量与三大营养素，直接进搜索池</li>' +
-      '<li>新增：记录一餐可拍照留档，照片存本机应用目录</li>' +
-      '<li>新增：食物搜索接入 Open Food Facts 在线库，本地没有的也能查到</li>' +
-      '<li>新增：CSV 导出（Excel 直接开）与 JSON 整库备份/恢复</li>' +
-      '<li>新增：目标设置按基础代谢算每日建议摄入</li>' +
-      '<li>新增：训练计划按真实日历排，训练页记组数/重量并自动算消耗</li>' +
-      '<li>数据全部存在手机本地；提醒走系统本地通知</li>' +
-      '<li>当前本机：' + meals + ' 天饮食记录 · ' + w + ' 条体重记录</li>' +
-      '</ul>' +
-      '<p class="ab-log-note">数据结构若有调整，恢复备份会自动兼容旧格式。</p>';
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+
+    /* 更新内容来自 sl-changelog.js（大白话，最近 5 个版本），不再写死在页面里。
+     * 每版一句「版本 · 日期」小标题 + 几条变化；没有数据源时用当前版本兜底，
+     * 页面不会空着。 */
+    var changes = (window.SL_CHANGELOG && Array.isArray(window.SL_CHANGELOG))
+      ? window.SL_CHANGELOG.slice(0, 5) : [];
+    if (!changes.length) {
+      changes = [{ v: VER, d: '', items: ['这版主要是让用起来更顺手，数据都还存在你手机本地'] }];
+    }
+
+    var html = '';
+    changes.forEach(function (c, i) {
+      var label = c.v || VER;
+      var date = c.d || (i === 0 ? (new Date().getFullYear() + ' 年 ' + (new Date().getMonth() + 1) + ' 月') : '');
+      html += '<div class="ab-log-h"><b>' + esc(label) + '</b>' +
+        (date ? '<span>' + esc(date) + '</span>' : '') + '</div><ul>';
+      var items = Array.isArray(c.items) ? c.items : [];
+      items.forEach(function (t) { html += '<li>' + esc(t) + '</li>'; });
+      html += '</ul>';
+    });
+    html += '<p class="ab-log-note">当前本机：' + meals + ' 天饮食记录 · ' + w +
+      ' 条体重记录。数据都存在手机本地，恢复备份会自动兼容旧格式。</p>';
+    log.innerHTML = html;
   }
 
   /* ---------- 公众号 → 数据在哪 ---------- */

@@ -157,6 +157,7 @@ const HEAD_INJECT = `<link rel="stylesheet" href="shell.css">
 <script src="sl-train.js"></script>
 <script src="sl-notify.js"></script>
 <script src="sl-update.js"></script>
+<script src="sl-changelog.js"></script>
 <script src="sl-nav.js"></script>
 <script src="shell.js"></script>`;
 
