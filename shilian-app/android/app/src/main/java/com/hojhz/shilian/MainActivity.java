@@ -5,11 +5,13 @@ import android.webkit.WebView;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.hojhz.shilian.plugins.HealthConnectPlugin;
+import com.hojhz.shilian.plugins.UpdatePlugin;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(android.os.Bundle savedInstanceState) {
         registerPlugin(HealthConnectPlugin.class);
+        registerPlugin(UpdatePlugin.class);
         super.onCreate(savedInstanceState);
         suppressLongPressMenu();
     }

@@ -29,9 +29,188 @@
   var tag = document.querySelector('.ab-ver-tag');
   if (tag) tag.textContent = VER;
 
-  /* 检查更新：本地版没有服务器，改成实话 */
-  var updSub = document.querySelector('.ab-static .sub');
-  if (updSub) updSub.textContent = '本地版';
+  /* ---------- 检查更新（GitHub Releases） ---------- */
+  var updRow = document.getElementById('abUpdate');
+  if (updRow && window.SLU) {
+    var updSub = document.getElementById('abUpdSub');
+    var updTag = document.getElementById('abUpdTag');
+    var updBusy = false;
+    var updatePlugin = (function () {
+      var C = window.Capacitor;
+      if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
+      try {
+        if (C.Plugins && C.Plugins.Update) return C.Plugins.Update;
+        if (typeof C.registerPlugin === 'function') return C.registerPlugin('Update');
+      } catch (e) {}
+      return null;
+    })();
+    var updSheet = document.getElementById('abUpdSheet');
+    var updVerEl = document.getElementById('abUpdVer');
+    var updNoteEl = document.getElementById('abUpdNote');
+    var updBarEl = document.getElementById('abUpdBar');
+    var updStEl = document.getElementById('abUpdSt');
+    var updGo = document.getElementById('abUpdGo');
+    var updCancel = document.getElementById('abUpdCancel');
+    var updTarget = null;
+    var updDownloading = false;
+
+    if (updatePlugin && typeof updatePlugin.addListener === 'function') {
+      try {
+        var listenRet = updatePlugin.addListener('downloadProgress', function (p) {
+          if (!updSheet || updSheet.hidden) return;
+          var pct = Math.max(0, Math.min(100, Math.round((p && p.percent) || 0)));
+          if (updBarEl) updBarEl.style.width = pct + '%';
+          if (updStEl && p && p.total > 0) {
+            updStEl.textContent = '正在下载 ' + pct + '% · ' +
+              (p.done / 1048576).toFixed(1) + ' / ' + (p.total / 1048576).toFixed(1) + ' MB';
+          }
+        });
+        if (listenRet && listenRet.catch) listenRet.catch(function () {});
+      } catch (e) {}
+    }
+
+    function openUpdateSheet(s) {
+      if (!updSheet) return false;
+      updTarget = s;
+      updSheet.hidden = false;
+      if (updVerEl) updVerEl.textContent = 'v' + s.version;
+      if (updNoteEl) updNoteEl.textContent = s.notes || '发现新版本，可下载覆盖安装。';
+      if (updBarEl) updBarEl.style.width = '0%';
+      if (updStEl) updStEl.textContent = '准备下载…';
+      if (updGo) { updGo.disabled = false; updGo.textContent = '下载并安装'; }
+      if (updCancel) updCancel.disabled = false;
+      updDownloading = false;
+      return true;
+    }
+
+    function closeUpdateSheet() {
+      if (updSheet && !updDownloading) updSheet.hidden = true;
+    }
+
+    function beginNativeUpdate() {
+      if (!updTarget || updDownloading || !updatePlugin) return;
+      var s = updTarget;
+      updDownloading = true;
+      if (updGo) updGo.disabled = true;
+      if (updCancel) updCancel.disabled = true;
+      if (updStEl) updStEl.textContent = '检查安装权限…';
+
+      function startDownload() {
+        if (updStEl) updStEl.textContent = '正在下载…';
+        if (updBarEl) updBarEl.style.width = '0%';
+        Promise.resolve(updatePlugin.downloadAndInstall({
+          url: s.url,
+          sha256: s.digest || '',
+          version: s.version,
+          filename: 'shilian-' + s.version + '-release.apk'
+        })).then(function () {
+          updDownloading = false;
+          if (updGo) { updGo.disabled = false; updGo.textContent = '重新打开安装器'; }
+          if (updCancel) updCancel.disabled = false;
+          if (updStEl) updStEl.textContent = '已打开系统安装器，请点「安装」';
+        }).catch(function (err) {
+          updDownloading = false;
+          if (updGo) { updGo.disabled = false; updGo.textContent = '重新下载'; }
+          if (updCancel) updCancel.disabled = false;
+          var msg = (err && (err.message || err.code)) || '未知错误';
+          if (msg.indexOf('NEED_INSTALL_PERMISSION') >= 0 || (err && err.code === 'NEED_INSTALL_PERMISSION')) {
+            if (updStEl) updStEl.textContent = '需要允许「安装未知应用」才能安装';
+            try { updatePlugin.openInstallSettings(); } catch (e2) {}
+          } else {
+            if (updStEl) updStEl.textContent = '下载失败：' + msg;
+          }
+        });
+      }
+
+      if (typeof updatePlugin.checkInstallPermission === 'function') {
+        Promise.resolve(updatePlugin.checkInstallPermission()).then(function (r) {
+          if (!r || !r.granted) {
+            updDownloading = false;
+            if (updGo) updGo.disabled = false;
+            if (updCancel) updCancel.disabled = false;
+            if (updStEl) updStEl.textContent = '需要允许「安装未知应用」才能安装';
+            try { updatePlugin.openInstallSettings(); } catch (e) {}
+            return;
+          }
+          startDownload();
+        }).catch(startDownload);
+      } else {
+        startDownload();
+      }
+    }
+
+    if (updGo) updGo.addEventListener('click', beginNativeUpdate);
+    if (updCancel) updCancel.addEventListener('click', closeUpdateSheet);
+    if (updSheet) {
+      updSheet.addEventListener('click', function (e) {
+        if (e.target && e.target.getAttribute && e.target.getAttribute('data-upd-close') !== null) closeUpdateSheet();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeUpdateSheet();
+      });
+    }
+
+    function paintUpdate(s) {
+      updRow.__slu = s || null;
+      updRow.removeAttribute('aria-busy');
+      if (updTag) {
+        updTag.className = 'ab-ok' +
+          (s.status === 'update' ? ' is-update' : s.status === 'error' ? ' is-error' : '');
+      }
+      if (s.status === 'update') {
+        updRow.href = s.url;
+        updRow.title = s.notes || ('新版本 ' + s.version);
+        if (updSub) updSub.textContent = s.version + ' · ' + (s.sizeText || '') + ' · 点此下载';
+        if (updTag) updTag.textContent = '可更新';
+      } else if (s.status === 'latest') {
+        updRow.href = window.SLU.releases;
+        updRow.removeAttribute('title');
+        if (updSub) updSub.textContent = '已是最新版本';
+        if (updTag) updTag.textContent = '最新';
+      } else {
+        updRow.href = window.SLU.releases;
+        if (updSub) updSub.textContent = '检查失败 · 点此重试';
+        if (updTag) updTag.textContent = '重试';
+      }
+    }
+
+    function runUpdate(force) {
+      if (updBusy) return;
+      updBusy = true;
+      updRow.setAttribute('aria-busy', 'true');
+      if (updSub) updSub.textContent = '正在检查…';
+      if (updTag) {
+        updTag.className = 'ab-ok';
+        updTag.textContent = '检查中';
+      }
+      window.SLU.check(!!force).then(function (s) {
+        updBusy = false;
+        paintUpdate(s);
+      }).catch(function () {
+        updBusy = false;
+        paintUpdate({ status: 'error' });
+      });
+    }
+
+    updRow.addEventListener('click', function (e) {
+      var s = updRow.__slu;
+      if (updRow.getAttribute('aria-busy') === 'true') {
+        e.preventDefault();
+        return;
+      }
+      if (s && s.status === 'error') {
+        e.preventDefault();
+        runUpdate(true);
+        return;
+      }
+      if (s && s.status === 'update' && updatePlugin && updSheet) {
+        e.preventDefault();
+        openUpdateSheet(s);
+      }
+    });
+
+    runUpdate(false);
+  }
 
   /* ---------- 更新日志 ---------- */
   var log = document.querySelector('.ab-log');

@@ -156,6 +156,7 @@ const HEAD_INJECT = `<link rel="stylesheet" href="shell.css">
 <script src="sl-pref.js"></script>
 <script src="sl-train.js"></script>
 <script src="sl-notify.js"></script>
+<script src="sl-update.js"></script>
 <script src="shell.js"></script>`;
 
 /* 每页自己的接线脚本（www/pages/*.js），按文件名对应

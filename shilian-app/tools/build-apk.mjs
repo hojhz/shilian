@@ -1,11 +1,13 @@
 /* 食练 · 一键出 APK
  *
- *   node tools/build-apk.mjs           → release（正式签名，装机用这个）
- *   node tools/build-apk.mjs debug     → debug（快，仅调试）
+ *   node tools/build-apk.mjs              → release（正式签名，装机和发版用这个）
+ *   node tools/build-apk.mjs debug        → debug（快，仅调试，不发布）
+ *   node tools/build-apk.mjs --no-publish → 只出 release 包，不发 GitHub
  *
- * 做三件事：build-web → cap sync android → gradle assemble<Type>
- * 工具链路径优先读环境变量（SHILIAN_JDK / SHILIAN_SDK / SHILIAN_GRADLE_BAT /
- * SHILIAN_GRADLE_HOME），未设置时回退到作者本机实测路径；不依赖系统 JAVA_HOME / ANDROID_HOME。
+ * 做四件事：build-web → cap sync android → gradle assemble<Type> → 发布 GitHub Release
+ * 发布前会同步 README / GITHUB-UPLOAD / HANDOFF / package.json 里的版本与哈希。
+ * 工具链路径读环境变量（SHILIAN_JDK / SHILIAN_SDK / SHILIAN_GRADLE_BAT /
+ * SHILIAN_GRADLE_HOME），未设置会直接报错；不依赖系统 JAVA_HOME / ANDROID_HOME。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +18,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.resolve(HERE, '..');
 const ANDROID = path.resolve(APP, 'android');
 
-const TYPE = (process.argv[2] || 'release').toLowerCase() === 'debug' ? 'Debug' : 'Release';
+const ARGS = process.argv.slice(2);
+const TYPE = (ARGS[0] || 'release').toLowerCase() === 'debug' ? 'Debug' : 'Release';
+const NO_PUBLISH = ARGS.includes('--no-publish') || process.env.SHILIAN_NO_PUBLISH === '1';
 
 const NODE_DIR = path.dirname(process.execPath);
 const JDK = process.env.SHILIAN_JDK || '';
@@ -87,5 +91,31 @@ if (fs.existsSync(outDir)) {
     const dest = path.join(distDir, `shilian-${version}-${TYPE.toLowerCase()}.apk`);
     fs.copyFileSync(p, dest);
     console.log(`  已归档 → ${dest}`);
+  }
+
+  /* release 包只留当前版本，避免历史 APK 越积越多；debug 不动 release 包 */
+  if (TYPE === 'Release') {
+    const keep = `shilian-${version}-release.apk`;
+    for (const n of fs.readdirSync(distDir).filter((n) => n.endsWith('.apk'))) {
+      if (n !== keep) {
+        fs.unlinkSync(path.join(distDir, n));
+        console.log(`  已清理旧包 → ${n}`);
+      }
+    }
+  }
+
+  /* 5. release 包自动发布到 GitHub，并同步版本文件 */
+  if (TYPE === 'Release' && !NO_PUBLISH) {
+    console.log('\n> node tools/release.mjs --auto');
+    const rel = spawnSync(process.execPath, [path.join(HERE, 'release.mjs'), '--auto'], {
+      cwd: APP,
+      env,
+      stdio: 'inherit'
+    });
+    if (rel.error) {
+      console.warn(`\n⚠ APK 已生成，但自动发布没跑起来：${rel.error.message}`);
+    } else if (rel.status !== 0) {
+      console.warn('\n⚠ APK 已生成，但自动发布失败；稍后运行 npm run release 重试。');
+    }
   }
 }

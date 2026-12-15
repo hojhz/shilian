@@ -83,11 +83,16 @@
   .ab-static .nm { display: block; font-size: var(--text-md); }
   .ab-static .sub { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); }
   .ab-static .icon { flex: none; width: 20px; height: 20px; color: var(--color-muted); }
+  a.ab-static { color: var(--color-text); text-decoration: none; }
+  a.ab-static:active { background: var(--color-surface-2); }
+  .ab-static[aria-busy="true"] { opacity: .6; }
   .ab-ok {
     flex: none; display: inline-flex; align-items: center; gap: 3px;
     font-size: var(--text-xs); color: var(--color-success-ink);
   }
   .ab-ok .icon { width: 14px; height: 14px; color: currentColor; }
+  .ab-ok.is-update { color: var(--color-accent); }
+  .ab-ok.is-error { color: var(--color-danger-ink); }
 
   .ab-ver-tag { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 
@@ -107,6 +112,34 @@
   .ab-log-note { margin-top: 12px; font-size: var(--text-xs); color: var(--color-muted); line-height: 1.7; }
   .ab-page { scroll-behavior: smooth; }
   .ab-page [id] { scroll-margin-top: 96px; }
+
+  /* 0.5.18 V2 应用内更新：底部进度面板 */
+  .ab-upd { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; }
+  .ab-upd[hidden] { display: none; }
+  .ab-upd-bd { position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
+  .ab-upd-panel {
+    position: relative; width: 100%; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0; background: var(--color-surface);
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, .18);
+  }
+  .ab-upd-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .ab-upd-h b { font-size: var(--text-lg); }
+  .ab-upd-ver { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .ab-upd-note {
+    margin: 8px 0 0; max-height: 120px; overflow: auto; white-space: pre-line;
+    font-size: var(--text-sm); line-height: 1.65; color: var(--color-muted);
+  }
+  .ab-upd-bar { height: 6px; margin-top: 16px; border-radius: var(--radius-full); background: var(--color-surface-2); overflow: hidden; }
+  .ab-upd-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--color-primary); transition: width .2s; }
+  .ab-upd-st { min-height: 16px; margin-top: 8px; font-size: var(--text-xs); color: var(--color-muted); }
+  .ab-upd-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .ab-upd-btn {
+    flex: 1; height: 44px; border: 0; border-radius: var(--radius-md);
+    background: var(--color-primary); color: var(--color-primary-ink);
+    font: inherit; font-size: var(--text-md); font-weight: 600;
+  }
+  .ab-upd-btn.is-ghost { flex: 0 0 auto; padding: 0 16px; background: var(--color-surface-2); color: var(--color-text); font-weight: 500; }
+  .ab-upd-btn[disabled] { opacity: .5; }
 </style>
 </head>
 <body>
@@ -131,11 +164,11 @@
       <span class="grow"><span class="nm">更新内容</span><span class="sub">0.1.0 新增了什么</span></span>
       <svg class="chev" width="16" height="16" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"/></svg>
     </a>
-    <div class="ab-static">
+    <a class="ab-static" id="abUpdate" href="https://github.com/hojhz/shilian/releases" rel="noopener">
       <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-activity-outline"/></svg>
-      <span class="grow"><span class="nm">检查更新</span><span class="sub">已是最新版本</span></span>
-      <span class="ab-ok"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>最新</span>
-    </div>
+      <span class="grow"><span class="nm">检查更新</span><span class="sub" id="abUpdSub">已是最新版本</span></span>
+      <span class="ab-ok" id="abUpdTag"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-check-outline"/></svg>最新</span>
+    </a>
   </div>
 
   <div class="sec" id="changelog"><h2>更新内容</h2><span class="ab-ver-tag">0.1.0</span></div>
@@ -203,5 +236,19 @@
     <a href="privacy.html">隐私条款</a> · <a href="privacy.html#terms">用户协议</a>
   </p>
 </main>
+
+<div class="ab-upd" id="abUpdSheet" hidden>
+  <div class="ab-upd-bd" data-upd-close></div>
+  <div class="ab-upd-panel" role="dialog" aria-modal="true" aria-labelledby="abUpdTitle">
+    <div class="ab-upd-h"><b id="abUpdTitle">发现新版本</b><span class="ab-upd-ver" id="abUpdVer"></span></div>
+    <p class="ab-upd-note" id="abUpdNote"></p>
+    <div class="ab-upd-bar"><i id="abUpdBar"></i></div>
+    <div class="ab-upd-st" id="abUpdSt">准备下载…</div>
+    <div class="ab-upd-btns">
+      <button type="button" class="ab-upd-btn" id="abUpdGo">下载并安装</button>
+      <button type="button" class="ab-upd-btn is-ghost" id="abUpdCancel">以后再说</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

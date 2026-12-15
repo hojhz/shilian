@@ -1,9 +1,9 @@
-# 食练 · 饮食与训练记录（安卓自用版）
+# 食练 · 饮食与训练记录（安卓本地版）
 
 一个给自己用的饮食 + 训练记录 App。H5 设计稿 + Capacitor 安卓壳，数据全部存本地，在线动作库和食物检索走公开 API。
 
 - 包名：`com.hojhz.shilian`
-- 当前版本：`0.5.15`（versionCode 20）
+- 当前版本：`0.5.18`（versionCode 23）
 - 设计稿 26 屏，深色主题 `#18181B`
 
 ## 目录结构
@@ -22,7 +22,6 @@
 
 **两个目录必须保持相邻**：`tools/build-web.mjs` 用 `../design-diet-fitness` 读设计源。clone 后别拆开。
 
-
 ## 本地构建
 
 前置：Node.js 20+、JDK 21、Android SDK（platform 35）、Gradle 8.11.1。
@@ -30,12 +29,13 @@
 ```bash
 cd shilian-app
 pnpm install            # 或 npm install
-pnpm apk                # = node tools/build-apk.mjs，产出正式签名 APK
+pnpm apk                # = node tools/build-apk.mjs，出包并自动发 GitHub Release
+node tools/build-apk.mjs --no-publish   # 只出包，不发布
 pnpm build:web          # 只生成 www/，不打包
 node tools/check-web.mjs  # 校验页面接线
 ```
 
-产物：`shilian-app/android/app/build/outputs/apk/release/app-release.apk`
+产物：`shilian-app/dist/shilian-<version>-release.apk`（`dist/` 只保留当前版本）
 
 ### 换机器构建
 
@@ -48,7 +48,6 @@ export SHILIAN_GRADLE_BAT=/path/to/gradle-8.11.1/bin/gradle
 export SHILIAN_GRADLE_HOME=/path/to/gradle-cache   # 热缓存目录
 ```
 
-
 ## 在线数据源
 
 - 动作库：`free-exercise-db`（GitHub 公开 JSON）
@@ -56,10 +55,6 @@ export SHILIAN_GRADLE_HOME=/path/to/gradle-cache   # 热缓存目录
 - 天气：公开 API
 
 App 不上传任何个人数据；训练/饮食记录用 `localStorage` 存在设备本地。
-
-## 仓库里不包含什么
-
-`node_modules/`、`www/`、`dist/`、`.gradle/`、`app/build/`、`keystore/`、本机 `.npmrc` / `local.properties` 全部由 `.gitignore` 排除，都可重建或需本地单独备份。
 
 ## License
 

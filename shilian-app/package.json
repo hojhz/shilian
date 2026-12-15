@@ -1,13 +1,14 @@
 {
   "name": "shilian",
-  "version": "1.0.0",
+  "version": "0.5.18",
   "private": true,
   "description": "食练 · 饮食与训练记录（安卓自用版）",
   "scripts": {
     "sync": "cap sync android",
     "open": "cap open android",
     "build:web": "node tools/build-web.mjs",
-    "apk": "node tools/build-apk.mjs"
+    "apk": "node tools/build-apk.mjs",
+    "release": "node tools/release.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",

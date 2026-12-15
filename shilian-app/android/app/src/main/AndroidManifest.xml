@@ -71,6 +71,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- App 内更新：下载 APK 后拉起系统安装器（仍需用户点「安装」） -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- 本地提醒：Android 13 起要用户授权才能弹通知 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

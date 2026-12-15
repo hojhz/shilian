@@ -5,17 +5,17 @@
 
 ## 一、这件事现在到哪了
 
-| 项                              | 状态                                                                                                                                                                                                                                         |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 设计稿（H5，375×812 miniprogram 观感） | **26 屏，已完工并校验通过**                                                                                                                                                                                                                          |
-|                                |                                                                                                                                                                                                                                            |
-| Capacitor 安卓壳                  | **已跑通**，工程在 `shilian-app/`                                                                                                                                                                                                                 |
-| 24 屏接真数据                       | **已完成**（训练五页 + 数据页 + 导出/备份 + 通知）                                                                                                                                                                                                           |
-| 渲染审计 + 缺陷修复                    | **已完成**，20 屏 × 375×812 全绿（见 6.0）                                                                                                                                                                                                           |
-| 文案去微信化                         | **已完成**：静态 HTML 与运行时替换双管齐下（见 6.2）                                                                                                                                                                                                          |
-| 应用图标 / 启动屏 / 主题色               | **已换成深色 #18181B**（原来是蓝底白字，与设计稿不符）                                                                                                                                                                                                          |
-| 正式签名 APK                       | **已出包**：`shilian-app/dist/食练-0.5.15-2026-12-15-release.apk`（5.66 MB，versionCode 20，versionName **0.5.15**，包名 com.hojhz.shilian）——0.5.15 在线搜索结果去掉品牌 `xx:` 前缀（见 4.7）；0.5.14 份量选择弹窗（见 4.6）；0.5.13 搜索提速 + 食物库 1776 条（见 4.5）；0.5.8～0.5.12 见 4.1～4.4 |
-| 真机验证                           | **用户明确不需要**（2026-12-13：「不需要真机验收，不需要测试」）—— 出包即交付，不再跑 6.3 那套验收流程                                                                                                                                                                             |
+| 项                              | 状态                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 设计稿（H5，375×812 miniprogram 观感） | **26 屏，已完工并校验通过**                                                                                                                                                                                                                                                                                                                                      |
+|                                |                                                                                                                                                                                                                                                                                                                                                        |
+| Capacitor 安卓壳                  | **已跑通**，工程在 `shilian-app/`                                                                                                                                                                                                                                                                                                                             |
+| 24 屏接真数据                       | **已完成**（训练五页 + 数据页 + 导出/备份 + 通知）                                                                                                                                                                                                                                                                                                                       |
+| 渲染审计 + 缺陷修复                    | **已完成**，20 屏 × 375×812 全绿（见 6.0）                                                                                                                                                                                                                                                                                                                       |
+| 文案去微信化                         | **已完成**：静态 HTML 与运行时替换双管齐下（见 6.2）                                                                                                                                                                                                                                                                                                                      |
+| 应用图标 / 启动屏 / 主题色               | **已换成深色 #18181B**（原来是蓝底白字，与设计稿不符）                                                                                                                                                                                                                                                                                                                      |
+| 正式签名 APK                       | **已出包**：`shilian-app/dist/shilian-0.5.18-release.apk`（5.81 MB / 6,091,515 字节，versionCode 23，versionName **0.5.18**，包名 com.hojhz.shilian）——0.5.18 V2 应用内更新（DownloadManager + FileProvider，见 4.10）；0.5.17 App 内检查更新（GitHub Releases，见 4.9）；0.5.16 在线搜索限中国商品 + 3274 条中餐菜品（见 4.8）；0.5.15 品牌前缀（见 4.7）；0.5.14 份量弹窗（见 4.6）；0.5.13 搜索提速 + 食物库 1776 条（见 4.5）；GitHub Release 一律按实际版本号（App 的 versionName，如 0.5.15）命名和发布，不要自拟 1.0.x 号段。 |
+| 真机验证                           | **用户明确不需要**（2026-12-13：「不需要真机验收，不需要测试」）—— 出包即交付，不再跑 6.3 那套验收流程                                                                                                                                                                                                                                                                                         |
 
 ## 二、文件在哪
 
@@ -116,9 +116,9 @@ node tools\build-apk.mjs debug     # 调试包
 2. **导出页加了显式的「从备份恢复」入口** —— 原来恢复藏在「长按标题 3 秒」，自用版根本找不到。`web/pages/data-export.js` 新增 `restoreFromFile()` / `mountRestoreRow()`，在 `#exList` 后面插一个 `<button class="ex-li ex-restore">`（样式在 `web/shell.css` 第 8 节，虚线边框）。
 3. **文案全面去微信化，分两层做**：
    - **运行时**：`pages/remind.js` 把 `.rm-intro`、`#mpCard`、`.rm-foot`、「在微信里收」章节标题整块换成本地通知的说法；`pages/about.js` 把「公众号」章节换成「数据在哪」；`pages/data-export.js` 换掉 `.ex-note` 页脚。
-   - **构建期**：`tools/build-web.mjs` 的 `processHtml` 里加了一批 `html.replace(...)`，把**纯静态**的那些先换掉。原因有两个：页面脚本要等 store 水合完才跑，中间会闪一下旧文案；而且验证时 grep 产物会误判成「没改」。  
-     |  |  |  |  |  
-     | --- | --- | --- | --- |
+   - **构建期**：`tools/build-web.mjs` 的 `processHtml` 里加了一批 `html.replace(...)`，把**纯静态**的那些先换掉。原因有两个：页面脚本要等 store 水合完才跑，中间会闪一下旧文案；而且验证时 grep 产物会误判成「没改」。
+     |   |   |   |   |
+     | - | - | - | - |
    - **验证口径**：解包 APK 后 grep `assets/public/*.html` 里不能有 `微信「文件」|在微信里收|订阅消息|长按标题选`。`about.html` 第 38 行那条 `/* 公众号卡 */` 是 CSS 注释，无影响。
 4. **`tools/preview.mjs`（截图夹具，不进 APK）** —— `gate()` 在无 profile 时会把任何页重定向到 onboarding，导致 `look_design` 截出来全是同一屏。这个脚本把 `www/` 复制到 `.preview/`，关掉 `gate()` 并注入 seed 数据（profile/goal/weight/meal 四类键）。**seed 的键名有坑**：`sl.goal.v1` 的 `start` 是起始体重数值不是日期；体重键是 `sl.weight.v1` 不是 `sl.wt.v1`，格式 `[{d,kg}]`；日期锚点只在 `profile.start`。
 5. **跨零点自动换日** —— `web/shell.js` 的 `checkDay()` 记加载时的日期键，`visibilitychange → visible` 时发现变了就 `location.reload()`，避免第二天打开还显示「今天」的旧数据。
@@ -133,6 +133,7 @@ node tools\build-apk.mjs debug     # 调试包
 2. 接通知后验一遍：改提醒时间 → 退到后台 → 到点是否真响；点通知是否跳到对应页。
 3. 数据落盘验一遍：填几条记录 → 杀进程重开 → 数据还在；导出 JSON → 清数据 → 恢复。
 4. 有问题记到第七节，别在对话里散着。
+
 
 ### 6.4 「我的」页体重卡重做（0.5.1 起带上）
 
@@ -186,6 +187,7 @@ node tools\build-apk.mjs debug     # 调试包
 **验证**：`check_design` data-trend / data-trend-girth / data-export / me 全通过；`_smoke-profile.js` 新增 [8] 指纹清理、[9] 真人数据不误删、[10] 同日覆盖三组用例全 PASS；`_smoke-pages.js` / `_smoke-calc.js` 全 PASS。另按旧 seed 实际偏移 `[56,49,42,35,28,21,14,7,1]` 修正日期指纹，解决末两条相隔 6 天导致漏清的问题；三套冒烟与 release 重建再次通过。
 
 
+
 ### 6.7 0.5.4 这轮加了什么（在线动作库 / 自定义食物 / 餐照 / 健康数据）
 
 **1. 在线动作库**（`shilian-app/web/sl-exercise.js`，新文件）
@@ -232,6 +234,8 @@ node tools\build-apk.mjs debug     # 调试包
 |   |   |   |
 | - | - | - |
 
+|  |  |  |
+| --- | --- | --- |
 - **"再次同步"又弹授权**：`web/pages/health-connect.js` 原来点按钮无条件先 `H.requestPermission()`，已授权也再拉一次 HC 授权页。改成先 `H.granted()` 判断：已授权（`readSteps||readCalories`）就跳过授权直接 `H.sync(30)`；未授权才请求。按钮文案按授权态在 `refresh()` 里同步（已授权显示「再次同步」，未授权「授权并同步」）。
 - **休息日仍显示「2/4 组已完成 / 48 分 / 320」**：`design-diet-fitness/home-b.html` 的 `.hb-sess-steps` 三格是写死默认值（`2/4`、`48 分`、`320`），而 `web/pages/home.js` 在休息日（`day===null`）分支只改了标题/提示，没碰这三格 → 永远显示假数据。修：① 训练日才显示三格、休息日 `stepsRow.style.display='none'` 整行隐藏；② 三格默认值改成 `—`，避免水合前闪假数字；③ 训练日组数仍按 `SLT.all()[今天]` 的真实 log 数算（`doneSets/planSets`）。
 - **瞬时「写入 0 天」**：页面加载时的后台同步与用户手点「再次同步」并发，两次并发读插件返回空。修：`web/sl-health.js` 的 `sync()` 加 `sync._inflight`/`_inflightN` 并发保护，同窗口复用同一 Promise。
@@ -269,6 +273,32 @@ node tools\build-apk.mjs debug     # 调试包
 
 - `web/sl-data.js` 的 `searchFoodOnline()` 构造 `brands` 时先 `String(b).replace(/^\s*xx\s*:\s*/i, '').trim()`；数组和字符串两种 brands 都走同一处理。原因：Open Food Facts 的 brands taxonomy 是 language-less，词条统一带 `xx:` 前缀（见 brands.txt）。
 - 版本 0.5.14(19)→**0.5.15(20)**。
+
+**4.8 【0.5.16 改】在线搜索只取中国商品 + 接入 3274 条中餐菜品**
+
+- **在线搜索过滤**：`web/sl-data.js` 的 `searchFoodOnline()` 把请求 q 从 `q` 改为 `q + ' countries:"en:china"'`。Open Food Facts 的 Search-a-licious 支持 Lucene 字段语法，`countries` 标签写法是 `en:china`；同一关键词的结果由 1254 条降到 72 条，减少国外商品噪音。
+- **中餐菜品库**：新增 `data/china-recipes-3302.csv`（283,621 B，原始 3302 条，按菜名+菜系去重后 **3274** 条），来源 Scientific Data《3302 recipes in China》（DOI `10.1038/s41597-026-07432-8`，Figshare `29977027`）。`tools/build-food-dish.py` 生成 `web/food-dish.js`（448,428 B，`window.SL_FOOD_DISH`，列同 `EXTRA_FOOD`，id 为 `cdXXXX`）。
+- **合并**：`web/sl-data.js` 在 `food-extra.js` 之后读取 `SL_FOOD_DISH`，并入 `FOOD`；`tools/build-web.mjs` 的 `HEAD_INJECT` 在 `food-extra.js` 后加 `<script src="food-dish.js"></script>`。`FOOD.length` 1776 → **5050**（基础 62 + 扩展 1714 + 菜品 3274），「菜品」分类 86 → **3360**。
+- 验证（打包前，Node/页面脚本）：`清蒸鲈鱼` → 2 条；`鲁菜` → 519 条；APK 内 `assets/public/food-dish.js` 存在、`sl-data.js` 含 `countries:"en:china"`、`about.html` 版本 7 处为 0.5.16、0 处 0.5.15。
+- 版本 0.5.15(20)→**0.5.16(21)**。
+
+**4.9 【0.5.17 改】App 内检查更新（GitHub Releases）**
+
+- **更新源**：`web/sl-update.js` 请求 `https://api.github.com/repos/hojhz/shilian/releases/latest`，读取 `tag_name`、`assets[]`、`size`、`digest`、`html_url`；只挑 `shilian-*-release.apk`。版本号做数字段比较，`localStorage` 按「当前版本」缓存 24h（`sl.update.release.v2`），避免 GitHub API 未登录 60 次/小时/IP 的限制。
+- **关于页**：`design-diet-fitness/about.html` 的「检查更新」从静态 `div` 改成 `<a id="abUpdate">`；`web/pages/about.js` 接上「正在检查 / 已是最新 / 可更新 / 检查失败」四种状态。发现新版本时行副标题显示「版本 · 大小 · 点此下载」，点击走系统浏览器打开 APK；无更新或失败时点击打开 Releases 页面。Android/Capacitor 的 `launchIntent()` 会把外链交给系统浏览器，不在 WebView 内打开。
+- **构建**：`tools/build-web.mjs` 的 `HEAD_INJECT` 注入 `<script src="sl-update.js"></script>`。
+- **发版工具**：新增 `tools/release.mjs`，`npm run release` / `node tools/release.mjs "更新说明"`；读 `build.gradle` 的 versionName，使用已登录的 `gh` 创建 release（已存在则 `gh release upload --clobber`）。只上传 `dist/shilian-<version>-release.apk`，不 push 代码。
+- **一键发版**：`tools/build-apk.mjs` 在 release 包归档后默认自动调用 `release.mjs --auto`，并同步 `package.json` / `README.md` / `GITHUB-UPLOAD.md` / 本文件的版本号与 SHA-256；`dist/` 自动清掉旧 APK。只想本地出包时加 `--no-publish`。
+- **验证**：Node 模拟 release 0.5.15 时，当前 0.5.14 → `update`、当前 0.5.15 → `latest`；构建后 APK 内 `assets/public/sl-update.js` 存在、`about.html` 含 `id="abUpdate"`、版本 0.5.17 出现 7 次且无 0.5.16；预览页「已是最新」状态正常。
+- **注意**：Android 不允许静默安装，用户仍需在系统安装器点一次「安装」；0.5.17 是最后一个需要手动安装的版本，之后从 App 内下载覆盖即可。GitHub API/下载在国内偶有波动，失败时回退到 Releases 页面。
+- 版本 0.5.16(21)→**0.5.17(22)**。
+
+**4.10 【0.5.18 改】V2 应用内更新：原生下载 + 安装器**
+
+- 新增 `android/app/src/main/java/com/hojhz/shilian/plugins/UpdatePlugin.java`（`@CapacitorPlugin(name="Update")`），`MainActivity.onCreate` 里 `registerPlugin(UpdatePlugin.class)`。方法：`checkInstallPermission()` 查 `canRequestPackageInstalls()`；`openInstallSettings()` 打开 `ACTION_MANAGE_UNKNOWN_APP_SOURCES`；`downloadAndInstall({url,sha256,version,filename})` 用系统 `DownloadManager` 下载到 `external-files/Download/updates/`，每 300ms 查询并将 `percent/done/total` 通过 `notifyListeners("downloadProgress")` 回传；完成后校验 SHA-256，再用 `FileProvider` + `ACTION_VIEW` 拉起系统安装器。
+- `AndroidManifest.xml` 加 `REQUEST_INSTALL_PACKAGES`；`res/xml/file_paths.xml` 加 `<external-files-path name="updates" path="." />`。
+- 关于页 `about.html` 新增底部进度面板 `#abUpdSheet`（版本/说明/进度条/下载并安装/以后再说），`about.js` 在 `Capacitor.Plugins.Update` 可用时点「可更新」打开；没权限时提示并跳到「安装未知应用」设置页；非原生环境仍回退外链。
+- 版本 0.5.17(22)→**0.5.18(23)**。
 
 **5. 构建期修的两个坑**
 
@@ -335,6 +365,9 @@ node tools\build-apk.mjs debug     # 调试包
 - 0.5.13 APK SHA-256：`0BDB753C7E5D83024B52498C8D4655247E56D4994055803D2EA1358A8266EC11`（5,933,407 字节，versionCode 18 / versionName 0.5.13 / 包名 com.hojhz.shilian）。
 - 0.5.14 APK SHA-256：`E3A74B80A0A8A2462E3592F85A4007A04DE731723FA1F4F2A94FC09DD4122E49`（5,933,703 字节，versionCode 19 / versionName 0.5.14 / 包名 com.hojhz.shilian）。
 - 0.5.15 APK SHA-256：`0BF93EF31C28E16C6763143B7E36CC1D1405F11B66E2256CBEF35B8071E9C6EE`（5,933,739 字节，versionCode 20 / versionName 0.5.15 / 包名 com.hojhz.shilian）。
+- 0.5.16 APK SHA-256：`E13750D56204FE7001F32B06D8B294872558DB6D6F20F0C54B2B4C18A839DB3F`（6,083,179 字节，versionCode 21 / versionName 0.5.16 / 包名 com.hojhz.shilian）。
+- 0.5.17 APK SHA-256：`F6FE5819E35336894D001AD58E2BC36CD2FD585A80297B791F4B2A9E84B3D44F`（6,085,783 字节，versionCode 22 / versionName 0.5.17 / 包名 com.hojhz.shilian）。
+- 0.5.18 APK SHA-256：`35214B7E28C6105818D6C061EDC35BEEAA368D08F756CCBA1891B900B37BA6B5`（6,091,515 字节，versionCode 23 / versionName 0.5.18 / 包名 com.hojhz.shilian）。
 - 0.5.8 的 APK 文件 SHA-256：`54DA4E55687C73E8FA395FDE867D2554DA4253744268B13F376550C3C2D22BB7`（0.5.4 是 `FFAB8948B2ABCEE60FD7F46AD718149F00AEDC287856BFB5D650656649FB4E5A`，0.5.3 是 `81C63F338F629E0F39D737B7F580E664F156CB901AB750D995A03E338E0EBA05`，0.5.2 是 `BA50324CBF2CD778B0842D2086116F11FB542D27C2572F6742384FB62CCFFA33`）；签名证书 SHA-256：`1f5d138ab7f177231f22529b33aeb88ac4ba1288df32f2412050b99a52b3b3aa`（同一 keystore，覆盖安装不会冲突）。
 - **验签**（apksigner 不在 PATH，JDK 也要显式给）：
   ```powershell
