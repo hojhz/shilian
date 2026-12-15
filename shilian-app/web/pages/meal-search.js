@@ -257,6 +257,8 @@
     if (cta) {
       cta.textContent = '加入 · ' + P.kf(it.kcal);
       cta.setAttribute('data-add', '1');
+      /* 中和设计稿静态 href，避免导航层把它当普通链接跳走（丢 date/grp） */
+      cta.setAttribute('href', 'javascript:void 0');
     }
   }
 
@@ -346,9 +348,11 @@
     if (e.key === 'Escape' && curFood) { curFood = null; paintPortion(); }
   });
 
-  /* ---------- 首次渲染 ---------- */
-  paintChips();
-  paintRecent();
-  paintResults();
-  paintPortion();
+  /* ---------- 首次渲染 ----------
+   * 单个 paint 抛错不能拖垮整页（否则残留设计稿静态假链接，点了只会乱跳）。 */
+  [paintChips, paintRecent, paintResults, paintPortion].forEach(function (fn) {
+    try { fn(); } catch (e) {
+      try { console.error('meal-search init paint failed:', e); } catch (e2) {}
+    }
+  });
 })();

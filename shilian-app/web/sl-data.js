@@ -382,14 +382,20 @@
     var keys = Object.keys(o).sort().reverse();
     var seen = {}, out = [];
     for (var i = 0; i < keys.length && out.length < n; i++) {
-      var day = o[keys[i]].slice().sort(function (a, b) { return String(b.time).localeCompare(String(a.time)); });
+      var rec = o[keys[i]];
+      if (!Array.isArray(rec)) continue;           /* 脏数据防御：非数组直接跳过 */
+      var day = rec.slice().sort(function (a, b) { return String(b.time).localeCompare(String(a.time)); });
       for (var j = 0; j < day.length; j++) {
         var it = day[j].items && day[j].items[0];
         var fid = it ? it.fid : null;
         if (!fid || seen[fid]) continue;
+        /* 注意：这里不能用 var food 作局部变量 —— 会遮蔽下面的 function food(id)，
+         * 导致 food(fid) 调用到 undefined，抛出 TypeError（0.5.21 之前的
+         * 「只第一次能录入、之后再进搜索页就渲染不出来」就是它引起的）。 */
+        var f0 = food(fid);
+        if (!f0) continue;
         seen[fid] = 1;
-        var food = food(fid);
-        out.push({ food: food, g: it.g, last: keys[i], time: day[j].time, nm: day[j].nm, kcal: day[j].kcal });
+        out.push({ food: f0, g: it.g, last: keys[i], time: day[j].time, nm: day[j].nm, kcal: day[j].kcal });
       }
     }
     return out;

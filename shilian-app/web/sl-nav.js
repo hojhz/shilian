@@ -143,6 +143,9 @@
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!a) return;
+      /* 这些是页面自己的交互（选食物/加入/快捷记录），交给页面处理器，
+       * 导航层不插手，否则会和 pushBasket 抢导航、丢掉 date/grp。 */
+      if (a.hasAttribute('data-add') || a.hasAttribute('data-pick') || a.hasAttribute('data-quick')) return;
       var href = a.getAttribute('href') || '';
       if (!/\.html(\?|#|$)/.test(href)) return;
       if (a.target && a.target !== '_self') return;
