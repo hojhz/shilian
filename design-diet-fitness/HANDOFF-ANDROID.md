@@ -341,7 +341,7 @@ node tools\build-apk.mjs debug     # 调试包
 - **UpdatePlugin.java 重写**：多镜像回退——`{url}`（官方直链）→ `ghfast.top` → `gh-proxy.com` → `ghproxy.net`；每个源 60s 总超时 + 30s 无字节进展即判失败换下一个；`downloadProgress` 事件带 `source/phase( downloading|switching )/percent/done/total`；下载目录 `external-files/Download/updates/`，SHA-256 校验通过才用 FileProvider + ACTION_VIEW 拉起系统安装器；权限不足 reject `NEED_INSTALL_PERMISSION`。
 - **`sl-update.js`**：`notesFor(ver, rel)` 优先从 `window.SL_CHANGELOG` 取对应版本的大白话 items，`rel.body` 仅兜底。
 - **`about.js` 更新面板**：进度条按通道/百分比/大小实时显示，换通道时提示「正在换一个下载通道」；权限不足→按钮变「去设置」；所有通道失败→按钮变「用浏览器打开下载页」（external 浏览器能走系统代理，比 DownloadManager 稳），面板文案用大白话。主按钮动作改为可变 `updAction`，避免 addEventListener 与 onclick 双触发。
-- **验证**：Java/JS 语法检查通过；真机下载链路（多源+超时+校验）需在有新版时实测。首次安装仍需用户在系统设置里授权一次「安装未知应用」。
+- **真机验证（MuMu Android 12 + CDP）**：`SLU.check(true)` 正常拿到 0.5.23；notes 显示为 changelog 大白话；`downloadAndInstall` 实测下载完成 6,098,507 字节，设备端 SHA-256 `0e9502e8…f0f65` 与本地官方包完全一致（校验通过），`PackageInstallerActivity` 被成功拉起（安装器弹出）；进度事件 source/phase/percent 正常。首次安装仍需用户在系统设置里授权一次「安装未知应用」（已验证 `openInstallSettings()` 能打开该设置页并成功授权）。
 - 给用户：更新功能重写了——下载会自动换通道、卡住不再干等，失败会给你浏览器下载的备用办法
 - 版本 0.5.22(27)→**0.5.23(28)**。
 
