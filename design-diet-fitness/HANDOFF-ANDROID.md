@@ -287,7 +287,7 @@ node tools\build-apk.mjs debug     # 调试包
 - **更新源**：`web/sl-update.js` 请求 `https://api.github.com/repos/hojhz/shilian/releases/latest`，读取 `tag_name`、`assets[]`、`size`、`digest`、`html_url`；只挑 `shilian-*-release.apk`。版本号做数字段比较，`localStorage` 按「当前版本」缓存 24h（`sl.update.release.v2`），避免 GitHub API 未登录 60 次/小时/IP 的限制。
 - **关于页**：`design-diet-fitness/about.html` 的「检查更新」从静态 `div` 改成 `<a id="abUpdate">`；`web/pages/about.js` 接上「正在检查 / 已是最新 / 可更新 / 检查失败」四种状态。发现新版本时行副标题显示「版本 · 大小 · 点此下载」，点击走系统浏览器打开 APK；无更新或失败时点击打开 Releases 页面。Android/Capacitor 的 `launchIntent()` 会把外链交给系统浏览器，不在 WebView 内打开。
 - **构建**：`tools/build-web.mjs` 的 `HEAD_INJECT` 注入 `<script src="sl-update.js"></script>`。
-- **发版工具**：新增 `tools/release.mjs`，`npm run release` / `node tools/release.mjs "更新说明"`；读 `build.gradle` 的 versionName，使用已登录的 `gh` 创建 release（已存在则 `gh release upload --clobber`）。只上传 `dist/shilian-<version>-release.apk`，不 push 代码。
+- **发版工具**：新增 `tools/release.mjs`，`npm run release` / `node tools/release.mjs "更新说明"`；读 `build.gradle` 的 versionName，使用已登录的 `gh` 创建 release（已存在则 `gh release upload --clobber`）。只上传 `dist/shilian-<version>-release.apk`；随后 `git add -A` → commit → `git push origin main` 同步源码（`--no-git` 可跳过）。
 - **一键发版**：`tools/build-apk.mjs` 在 release 包归档后默认自动调用 `release.mjs --auto`，并同步 `package.json` / `README.md` / `GITHUB-UPLOAD.md` / 本文件的版本号与 SHA-256；`dist/` 自动清掉旧 APK。只想本地出包时加 `--no-publish`。
 - **验证**：Node 模拟 release 0.5.15 时，当前 0.5.14 → `update`、当前 0.5.15 → `latest`；构建后 APK 内 `assets/public/sl-update.js` 存在、`about.html` 含 `id="abUpdate"`、版本 0.5.17 出现 7 次且无 0.5.16；预览页「已是最新」状态正常。
 - **注意**：Android 不允许静默安装，用户仍需在系统安装器点一次「安装」；0.5.17 是最后一个需要手动安装的版本，之后从 App 内下载覆盖即可。GitHub API/下载在国内偶有波动，失败时回退到 Releases 页面。
