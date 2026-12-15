@@ -2,8 +2,9 @@
  * 用法：node tools/cdp-eval.mjs "<js expression>"  或  node tools/cdp-eval.mjs --file <path>
  * WebSocket 用 Node 内置（Node 22+ 全局 WebSocket）。
  */
+import fs from 'node:fs';
 const expr = process.argv[2] === '--file'
-  ? require('fs').readFileSync(process.argv[3], 'utf8')
+  ? fs.readFileSync(process.argv[3], 'utf8')
   : (process.argv[2] || 'document.title');
 
 const list = await (await fetch('http://127.0.0.1:9223/json/list')).json();

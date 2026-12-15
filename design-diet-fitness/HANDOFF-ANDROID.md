@@ -318,6 +318,23 @@ node tools\build-apk.mjs debug     # 调试包
 - 给用户：关于页的「更新内容」现在写的是大白话，一次能看到最近 5 个版本都更新了啥；以后每次更新也会自动换上
 - 版本 0.5.19(24)→**0.5.20(25)**。
 
+**4.13~4.14 【0.5.21~0.5.22 重建】导航根治 + 录入食物二次失效修复**
+
+背景：用户真机反馈「滑动返回还是乱跳」+「录入食物只有第一次能用，几乎不能用」。派 3 个子智能体并行审计（导航/脚本/构建），并用 MuMu 模拟器（127.0.0.1:16384，ADB）真机复现验证。
+
+- **导航重建（`web/sl-nav.js` 重写）**：
+  - 同页操作（换日期 `meal-log.html?date=`、换分栏 `data-trend.html?tab=`、换周 `train-plan.html?week=`、同页锚点）不再压栈/清栈，只 `location.replace` 刷新数据——0.5.19 把同页换日期当新导航压栈，才是「一步步回退」的真正来源。
+  - 跨 tab 才清栈，用一次性 sessionStorage 标记（`sl.nav.tabswitch.v1`）区分「切 tab」与「同页 reload」，reload 不再误清栈。
+  - 全局链接捕获加 `stopImmediatePropagation()`，杜绝「一次点击两次导航」；跳过 `data-add/data-pick/data-quick` 元素（页面自己的交互）。
+  - `.mp-back` 优先用箭头自己声明的 href（21 页的显式返回目标生效），缺省才弹栈；`backTo()` 找不到目标时不再清空整栈。
+  - 栈项保存完整 URL（含 hash），`back()` 遇到「目标==当前页」只弹栈不导航。
+- **录入食物 P0 根因（`web/sl-data.js:391`）**：`recent()` 里 `var food = food(fid)` 局部变量遮蔽了 `function food(id)`，抛 `TypeError: food is not a function`。首次录入时无餐记录、循环不执行所以正常；保存一次后 `sl.meal.v1` 有数据，之后每次进搜索页 `paintRecent()` 命中该行抛错 → `paintChips/paintRecent/paintResults/paintPortion` 串行初始化被拦腰截断 → 残留设计稿静态假链接、`[data-pick]` 为 0 → 点加入被导航层当普通链接跳走、篮子永远为空。改名 `var f0 = food(fid)` 并加脏数据防御。
+- **配套修复**：`web/pages/meal-search.js` 的份量 CTA 加 `href=javascript:void 0`（防导航抢跳丢 date/grp）、4 个 paint 包 try/catch（单点异常不拖垮整页）；删掉 5 个训练页设计稿里重复的 `<script src="plan-data.js">`（build 已在 head 注入一次，重复加载会让 `plan-data.js` 的 toast 覆盖 shell 的统一 toast）；`meal-add.html` 确认 CTA、`train-session.html` 跳过/结束 CTA 的 href 改 `javascript:void 0`。
+- **真机验证（MuMu Android 12 + CDP）**：连续两轮「搜索→选食物→加入→确认」全部成功，第 2 轮搜索页 `picks=20 / quick=1`（证明 recent() 已不抛错）、每次确认后栈回落 `["index.html"]`；导航场景全 PASS——同页换日期栈不变、tab 切换清栈、me→about 返回一步回 me、data-trend 切分栏不清栈。
+- 新增调试工具 `tools/cdp-eval.mjs`（通用 CDP evaluate，保留）；`tools/verify-flow.mjs` / `verify-nav.mjs` / `_eval.js` / `_verify2round.js` 为一次性验证脚本（可删）。
+- 给用户：修好了两个大问题——往回退不再乱跳，录食物从第二次开始也能正常用了（之前是记过一次之后搜索页会出错）
+- 版本 0.5.20(25)→**0.5.21(26)→0.5.22(27)**。
+
 **5. 构建期修的两个坑**
 
 - `[hidden]` 失效：`.chip{display:inline-flex}` 盖掉了浏览器默认 `[hidden]{display:none}`，导致「刷新」按钮在「本地常用」下照样显示。已在 `design-diet-fitness/app.css` 顶部加 `[hidden] { display: none !important; }`。
