@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -219,7 +220,7 @@ const DRY = process.argv.includes('--dry-run');
 const NO_GIT = process.argv.includes('--no-git') || process.env.SHILIAN_NO_GIT === '1';
 const cliNotes = process.argv.slice(2).filter((a) => !a.startsWith('--')).join(' ').trim();
 const notes = cliNotes || latestNotes(meta.version) || `食练 ${meta.version}。`;
-const notesFile = path.join(APP, `.release-notes-${meta.version}.md`);
+const notesFile = path.join(os.tmpdir(), `shilian-release-notes-${meta.version}.md`);
 
 syncDocs(meta, bytes, hash);
 write(notesFile, notes + '\n');

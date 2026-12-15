@@ -32,6 +32,7 @@ shilian-app/dist/
 shilian-app/.preview/
 shilian-app/.preview-empty/
 shilian-app/_apk_build.log
+shilian-app/.release-notes-*.md
 shilian-app/.toolchain/
 shilian-app/android/.gradle/
 shilian-app/android/build/
