@@ -61,6 +61,11 @@ function run(cmd, args, cwd) {
   }
 }
 
+/* 0. 先把当前版本的「给用户」更新内容同步进 web/sl-changelog.js，
+ *    这样下面 build-web 才会把它复制进 www/ 并打进 APK。
+ *    release.mjs 末尾也会再调一次（幂等），保证只本地出包时文案也对。 */
+run(process.execPath, [path.join(HERE, 'release.mjs'), '--sync-only'], APP);
+
 /* 1. web → www */
 run(process.execPath, [path.join(HERE, 'build-web.mjs')], APP);
 

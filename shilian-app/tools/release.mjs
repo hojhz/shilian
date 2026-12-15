@@ -268,8 +268,16 @@ function syncDocs(meta, bytes, hash) {
 }
 
 const meta = readMeta();
+const SYNC_ONLY = process.argv.includes('--sync-only');
 const apk = path.join(APP, 'dist', `shilian-${meta.version}-release.apk`);
-if (!fs.existsSync(apk)) fail(`找不到 ${apk}，先跑 node tools/build-apk.mjs`);
+if (!SYNC_ONLY && !fs.existsSync(apk)) fail(`找不到 ${apk}，先跑 node tools/build-apk.mjs`);
+
+/* --sync-only：build-web 前只同步 changelog（让新版本文案进入 www/ 与 APK），
+ * 不读 APK、不发布、不 push。 */
+if (SYNC_ONLY) {
+  syncChangelog(meta);
+  process.exit(0);
+}
 
 const bytes = fs.statSync(apk).size;
 const hash = crypto.createHash('sha256').update(fs.readFileSync(apk)).digest('hex').toUpperCase();
