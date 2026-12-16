@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <FrameLayout
+        android:id="@+id/nav_host"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/tabbar"
+        style="@style/SlTabBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/tabbar_height">
+
+        <LinearLayout
+            android:id="@+id/tab_home"
+            style="@style/SlTabItem">
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_home"
+                android:tint="@color/tab_label"
+                android:contentDescription="@string/tab_home" />
+            <TextView
+                style="@style/SlTabLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab_home" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab_train"
+            style="@style/SlTabItem">
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_train"
+                android:tint="@color/tab_label"
+                android:contentDescription="@string/tab_train" />
+            <TextView
+                style="@style/SlTabLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab_train" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab_data"
+            style="@style/SlTabItem">
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_data"
+                android:tint="@color/tab_label"
+                android:contentDescription="@string/tab_data" />
+            <TextView
+                style="@style/SlTabLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab_data" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab_me"
+            style="@style/SlTabItem">
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_me"
+                android:tint="@color/tab_label"
+                android:contentDescription="@string/tab_me" />
+            <TextView
+                style="@style/SlTabLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab_me" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

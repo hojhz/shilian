@@ -1,85 +1,68 @@
-# 食练 · 饮食与训练记录（安卓本地版）
+# 食练 · 饮食与训练记录（安卓原生版）
 
-一个给自己用的饮食 + 训练记录 App。H5 设计稿 + Capacitor 安卓壳，数据全部存本地，在线动作库和食物检索走公开 API。
+一个给自己用的饮食 + 训练记录 App。Kotlin + Android View（XML）原生实现，不用 WebView，数据全部存本地。
 
 - 包名：`com.hojhz.shilian`
-- 当前版本：`0.5.23`（versionCode 28）
-- 设计稿 26 屏，深色主题 `#18181B`
+- 当前版本：`0.6.3`（versionCode 32）
+- 应用内更新：GitHub Releases（`hojhz/shilian`），自动下载安装
+- 食物库：内置离线 5050 条（《中国食物成分表标准版（第 6 版）》+ 中餐菜品数据）
+- 动作库：内置 26 个常用动作 + 5 套训练计划模板
+
+## 功能
+
+- **今日**：热量预算、三大营养素、今日训练、今日饮食记录入口
+- **饮食记录**：按日期查看、四餐分组、搜索食物、份量选择、自定义食物
+- **训练**：按星期排的训练计划、训练日动作编排、训练中记录组数/重量、休息倒计时、计划库
+- **数据**：体重 / 围度 / 热量 / 训练 四个维度的图表与统计
+- **我的**：目标设置、体重记录、单位偏好、提醒（本地通知）、健康数据（Health Connect，只读步数与活动消耗）、数据导出（CSV/JSON 备份恢复）、应用内更新
 
 ## 目录结构
 
 ```
-./
-├── design-diet-fitness/     # 设计源（tokens.css / app.css / 各屏 HTML / 组件）
-│   └── HANDOFF-ANDROID.md   # 项目状态与踩坑记录，唯一可信状态源
-└── shilian-app/
-    ├── web/                 # 运行时覆盖层：JS 逻辑 + 页面接线脚本
-    ├── tools/               # 构建 / 校验脚本
-    ├── android/             # Capacitor 安卓工程
-    ├── capacitor.config.json
-    └── package.json
+shilian-native/
+├── app/src/main/
+│   ├── kotlin/com/hojhz/shilian/
+│   │   ├── core/        # SlStore 存储、SlCalc 计算、Nav 导航、SlHealth、SlNotify、SlUpdate
+│   │   ├── data/        # SlData、SlFood、SlMigrator（旧版数据迁移）、SlPlan、SlTrain
+│   │   └── ui/          # 各页面 Fragment（home / meal / train / data / me / onboard）
+│   ├── res/             # 布局、颜色主题、图标、字符串
+│   ├── assets/food.json # 内置食物库（5050 条）
+│   └── AndroidManifest.xml
+├── tools/               # 食物库 / 图标生成脚本
+├── build.gradle         # 版本号唯一来源：appVersionCode / appVersionName
+└── gradlew / gradlew.bat
 ```
-
-**两个目录必须保持相邻**：`tools/build-web.mjs` 用 `../design-diet-fitness` 读设计源。clone 后别拆开。
 
 ## 本地构建
 
-前置：Node.js 20+、JDK 21、Android SDK（platform 35）、Gradle 8.11.1。
+前置：JDK 17+（本机用 21）、Android SDK（platform 35、build-tools 35.0.0）、Gradle 8.11.1。
 
 ```bash
-cd shilian-app
-pnpm install            # 或 npm install
-pnpm apk                # = node tools/build-apk.mjs，出包并自动发 GitHub Release
-node tools/build-apk.mjs --no-publish   # 只出包，不发布
-pnpm build:web          # 只生成 www/，不打包
-node tools/check-web.mjs  # 校验页面接线
+cd shilian-native
+export JAVA_HOME=/path/to/jdk-21
+export ANDROID_HOME=/path/to/android-sdk
+./gradlew assembleRelease
 ```
 
-产物：`shilian-app/dist/shilian-<version>-release.apk`（`dist/` 只保留当前版本）
+产物：`app/build/outputs/apk/release/app-release.apk`
 
-### 换机器构建
+把 `app-release.apk` 改成 `shilian-<version>-release.apk` 传到 GitHub Releases 即可让应用内更新识别。
 
-`tools/build-apk.mjs` 里的工具链路径优先读环境变量（公开副本不内置本机默认值，四个都要设）。换机器时设这四个：
+### 签名
 
-```bash
-export SHILIAN_JDK=/path/to/jdk-21
-export SHILIAN_SDK=/path/to/android-sdk
-export SHILIAN_GRADLE_BAT=/path/to/gradle-8.11.1/bin/gradle
-export SHILIAN_GRADLE_HOME=/path/to/gradle-cache   # 热缓存目录
-```
+`keystore.properties`（含口令）和 `keystore/shilian-release.jks` **不入库**，需自行备份。覆盖安装必须用同一张证书（SHA-256 `1f5d138ab7f177231f22529b33aeb88ac4ba1288df32f2412050b99a52b3b3aa`）。
 
-## 在线数据源
+### 版本号
 
-- 动作库：`free-exercise-db`（GitHub 公开 JSON）
-- 食物检索：Open Food Facts
-- 天气：公开 API
+改 `shilian-native/build.gradle` 的 `appVersionCode` / `appVersionName`（唯一来源）。
 
-App 不上传任何个人数据；训练/饮食记录用 `localStorage` 存在设备本地。
+## 数据与隐私
+
+- 记录存在本机 SharedPreferences（JSON 格式），首次启动时会把旧 Capacitor/H5 版 `store.json` 的数据迁移过来。
+- 不注册账号，不收集个人信息。
+- 只有「检查更新」会访问 GitHub API（`api.github.com`）与 Release 下载地址；其余功能全部离线。
+- 食物营养数据来源：《中国食物成分表标准版（第 6 版）》与中餐菜品研究数据；详细许可见隐私页。
 
 ## License
 
 本项目采用 **MIT License**，完整文本见 [LICENSE](./LICENSE)。
-
-```text
-MIT License
-
-Copyright (c) 2026 食练 App 作者
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```

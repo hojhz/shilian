@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/topbar_height"
+        android:paddingLeft="@dimen/page_pad"
+        android:paddingRight="@dimen/page_pad">
+
+        <TextView
+            android:id="@+id/tv_top_left"
+            style="@style/TrainTopLeft"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:text="第 1 周" />
+
+        <TextView
+            android:id="@+id/tv_title"
+            style="@style/TrainTopTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="训练计划" />
+    </FrameLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/page_pad"
+            android:paddingRight="@dimen/page_pad"
+            android:paddingBottom="@dimen/space_5">
+
+            <!-- 周切换分段 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:background="@drawable/bg_input"
+                android:padding="3dp">
+
+                <TextView
+                    android:id="@+id/seg_prev"
+                    style="@style/TrainSegItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="上周" />
+
+                <TextView
+                    android:id="@+id/seg_cur"
+                    style="@style/TrainSegItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="本周" />
+
+                <TextView
+                    android:id="@+id/seg_next"
+                    style="@style/TrainSegItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="下周" />
+            </LinearLayout>
+
+            <!-- 计划名行 -->
+            <LinearLayout
+                android:id="@+id/plan_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:background="@drawable/bg_card"
+                android:paddingLeft="16dp"
+                android:paddingRight="8dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_plan_nm"
+                        style="@style/Text.Md"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false" />
+
+                    <TextView
+                        android:id="@+id/tv_plan_sub"
+                        style="@style/Text.Xs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btn_swap_plan"
+                    style="@style/TrainLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="换计划" />
+            </LinearLayout>
+
+            <!-- 本周安排 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="horizontal"
+                android:gravity="bottom">
+
+                <TextView
+                    android:id="@+id/tv_week_title"
+                    style="@style/TrainSectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="本周安排" />
+
+                <TextView
+                    android:id="@+id/tv_week_range"
+                    style="@style/Text.Xs"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/week_days"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal" />
+
+            <!-- 今天那张卡 -->
+            <LinearLayout
+                android:id="@+id/today_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:background="@drawable/bg_card"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tv_today_k"
+                    style="@style/Text.Xs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/tv_today_nm"
+                    style="@style/Text.Xl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/tv_today_meta"
+                    style="@style/Text.Sm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/btn_start"
+                    style="@style/SlButton.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="14dp"
+                    android:text="开始训练"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <!-- 动作清单标题 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:minHeight="44dp">
+
+                <TextView
+                    android:id="@+id/tv_list_title"
+                    style="@style/TrainSectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="今天要练的" />
+
+                <TextView
+                    android:id="@+id/btn_history"
+                    style="@style/TrainLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="训练记录" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/list_ex"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical"
+                android:background="@drawable/bg_card" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_edit_plan"
+                    style="@style/SlButton.Ghost"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:text="编辑计划"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                <TextView
+                    android:id="@+id/btn_edit_day"
+                    style="@style/SlButton.Ghost"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:text="改今天的动作"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

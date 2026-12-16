@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 及以下的自动备份规则（full-backup-content 结构）。
+     数据全部在 SharedPreferences(shilian_store) 与 filesDir 里；照片文件单独排除，避免备份过大。 -->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+    <include domain="file" path="." />
+    <exclude domain="file" path="photos/" />
+    <exclude domain="file" path="downloads/" />
+</full-backup-content>

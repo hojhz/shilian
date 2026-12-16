@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:textColorHint">@color/muted2</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style name="Theme.Sl.Sheet" parent="Theme.AppCompat.DayNight.Dialog">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:textColorPrimary">@color/text</item>
+    </style>
+
+    <!-- ===== 文字层级 11 / 13 / 15 / 17 / 20 / 28 / 44 ===== -->
+    <style name="Text">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style name="Text.Xs">
+        <item name="android:textSize">@dimen/text_xs</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="Text.Sm">
+        <item name="android:textSize">@dimen/text_sm</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="Text.Md">
+        <item name="android:textSize">@dimen/text_md</item>
+    </style>
+
+    <style name="Text.Lg">
+        <item name="android:textSize">@dimen/text_lg</item>
+    </style>
+
+    <style name="Text.Xl">
+        <item name="android:textSize">@dimen/text_xl</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.Num">
+        <item name="android:textSize">@dimen/text_2xl</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="Text.Hero">
+        <item name="android:textSize">@dimen/text_3xl</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="Text.Label">
+        <item name="android:textSize">@dimen/text_xs</item>
+        <item name="android:textColor">@color/muted2</item>
+        <item name="android:letterSpacing">0.06</item>
+    </style>
+
+    <!-- ===== 卡片 ===== -->
+    <style name="SlCard">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">@dimen/card_pad</item>
+    </style>
+
+    <style name="SlCard.Row">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <!-- ===== 按钮 ===== -->
+    <style name="SlButton">
+        <item name="android:minHeight">@dimen/hit</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">@dimen/text_md</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:paddingLeft">@dimen/space_4</item>
+        <item name="android:paddingRight">@dimen/space_4</item>
+    </style>
+
+    <style name="SlButton.Primary">
+        <item name="android:background">@drawable/bg_btn_primary</item>
+        <item name="android:textColor">@color/primary_ink</item>
+    </style>
+
+    <style name="SlButton.Ghost">
+        <item name="android:background">@drawable/bg_btn_ghost</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+
+    <style name="SlButton.Text">
+        <item name="android:background">@drawable/bg_ripple</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:minHeight">36dp</item>
+    </style>
+
+    <!-- ===== 输入 ===== -->
+    <style name="SlInput">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:textSize">@dimen/text_md</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textColorHint">@color/muted2</item>
+        <item name="android:paddingLeft">@dimen/space_3</item>
+        <item name="android:paddingRight">@dimen/space_3</item>
+        <item name="android:minHeight">@dimen/hit</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="SlSlider" parent="Widget.AppCompat.SeekBar">
+        <item name="android:progressTint">@color/text</item>
+        <item name="android:thumbTint">@color/text</item>
+    </style>
+
+    <!-- ===== 底部导航 ===== -->
+    <style name="SlTabBar">
+        <item name="android:background">@drawable/bg_tabbar</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="SlTabItem">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_ripple</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="SlTabLabel">
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/tab_label</item>
+        <item name="android:layout_marginTop">2dp</item>
+    </style>
+
+</resources>

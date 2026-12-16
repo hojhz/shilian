@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/topbar_height"
+            android:paddingLeft="8dp"
+            android:paddingRight="@dimen/page_pad">
+
+            <TextView
+                android:id="@+id/tv_back"
+                style="@style/TrainTopBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="start|center_vertical"
+                android:text="‹" />
+
+            <TextView
+                android:id="@+id/tv_title"
+                style="@style/TrainTopTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="训练日" />
+        </FrameLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="@dimen/page_pad"
+                android:paddingRight="@dimen/page_pad"
+                android:paddingBottom="@dimen/space_5">
+
+                <!-- 训练日名 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:minHeight="60dp"
+                    android:background="@drawable/bg_card"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        style="@style/Text.Sm"
+                        android:layout_width="64dp"
+                        android:layout_height="wrap_content"
+                        android:text="训练日名"
+                        android:includeFontPadding="false" />
+
+                    <EditText
+                        android:id="@+id/et_name"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:textSize="@dimen/text_md"
+                        android:textColor="@color/text"
+                        android:textColorHint="@color/muted"
+                        android:hint="例如 上肢推 · 卧推日"
+                        android:singleLine="true"
+                        android:maxLength="16"
+                        android:imeOptions="actionDone"
+                        android:padding="0dp"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
+                <!-- 练哪天 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_5"
+                    android:orientation="horizontal"
+                    android:gravity="bottom">
+
+                    <TextView
+                        style="@style/TrainSectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="练哪天" />
+
+                    <TextView
+                        android:id="@+id/tv_wd_hint"
+                        style="@style/Text.Xs"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/week_btns"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:id="@+id/tv_busy"
+                    style="@style/Text.Xs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/warning"
+                    android:lineSpacingExtra="3dp"
+                    android:visibility="gone" />
+
+                <!-- 动作清单 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_5"
+                    android:orientation="horizontal"
+                    android:gravity="bottom">
+
+                    <TextView
+                        style="@style/TrainSectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="动作清单" />
+
+                    <TextView
+                        android:id="@+id/tv_stat"
+                        style="@style/Text.Xs"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/list_ex"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_card" />
+
+                <TextView
+                    android:id="@+id/btn_add"
+                    style="@style/Text.Sm"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:background="@drawable/bg_ex_add"
+                    android:text="＋ 添加动作"
+                    android:textColor="@color/text"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    style="@style/Text.Xs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:lineSpacingExtra="4dp"
+                    android:text="组数和重量按你现在的能力填，往上加重量交给「渐进」——每次练完只要最后一组做满了次数，下次就会自动加 2.5 kg。" />
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_bottom_bar"
+            android:paddingLeft="@dimen/page_pad"
+            android:paddingRight="@dimen/page_pad"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/btn_save"
+                style="@style/SlButton.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="保存"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 动作操作底部弹层 -->
+    <FrameLayout
+        android:id="@+id/sheet_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/sheet_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_scrim" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical"
+            android:background="@drawable/bg_sheet"
+            android:paddingTop="10dp"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:id="@+id/tv_sheet_title"
+                style="@style/Text.Sm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingLeft="24dp"
+                android:paddingRight="24dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="8dp" />
+
+            <!-- 组数 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <TextView
+                    style="@style/Text.Xs"
+                    android:layout_width="40dp"
+                    android:layout_height="wrap_content"
+                    android:text="组数"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/btn_sets_minus"
+                    style="@style/TrainStepBtn"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:text="−" />
+
+                <TextView
+                    android:id="@+id/tv_sets"
+                    style="@style/TrainValue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center" />
+
+                <TextView
+                    android:id="@+id/btn_sets_plus"
+                    style="@style/TrainStepBtn"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:text="+" />
+            </LinearLayout>
+
+            <!-- 次数 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <TextView
+                    style="@style/Text.Xs"
+                    android:layout_width="40dp"
+                    android:layout_height="wrap_content"
+                    android:text="次数"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/btn_reps_minus"
+                    style="@style/TrainStepBtn"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:text="−" />
+
+                <TextView
+                    android:id="@+id/tv_reps"
+                    style="@style/TrainValue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center" />
+
+                <TextView
+                    android:id="@+id/btn_reps_plus"
+                    style="@style/TrainStepBtn"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:text="+" />
+            </LinearLayout>
+
+            <!-- 重量 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <TextView
+                    style="@style/Text.Xs"
+                    android:layout_width="40dp"
+                    android:layout_height="wrap_content"
+                    android:text="重量"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/btn_kg_minus"
+                    style="@style/TrainStepBtn"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:text="−" />
+
+                <TextView
+                    android:id="@+id/tv_kg"
+                    style="@style/TrainValue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center" />
+
+                <TextView
+                    android:id="@+id/btn_kg_plus"
+                    style="@style/TrainStepBtn"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:text="+" />
+            </LinearLayout>
+
+            <!-- 渐进加重 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:minHeight="60dp"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Text.Md"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="渐进加重"
+                        android:includeFontPadding="false" />
+
+                    <TextView
+                        style="@style/Text.Xs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="做完目标次数，下次自动 +2.5 kg"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_prog"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btn_up"
+                style="@style/TrainSheetBtn"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="上移一位" />
+
+            <TextView
+                android:id="@+id/btn_down"
+                style="@style/TrainSheetBtn"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="下移一位" />
+
+            <TextView
+                android:id="@+id/btn_swap"
+                style="@style/TrainSheetBtn"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="换一个动作" />
+
+            <TextView
+                android:id="@+id/btn_del"
+                style="@style/TrainSheetBtn"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="从这天删掉"
+                android:textColor="@color/danger_ink" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:background="@color/line" />
+
+            <TextView
+                android:id="@+id/btn_sheet_close"
+                style="@style/TrainSheetBtn"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:gravity="center"
+                android:text="完成"
+                android:textColor="@color/muted" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
