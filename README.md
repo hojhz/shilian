@@ -3,7 +3,7 @@
 一个给自己用的饮食 + 训练记录 App。Kotlin + Android View（XML）原生实现，不用 WebView，数据全部存本地。
 
 - 包名：`com.hojhz.shilian`
-- 当前版本：`0.6.3`（versionCode 32）
+- 当前版本：`0.6.4`（versionCode 33）
 - 应用内更新：GitHub Releases（`hojhz/shilian`），自动下载安装
 - 食物库：内置离线 5050 条（《中国食物成分表标准版（第 6 版）》+ 中餐菜品数据）
 - 动作库：内置 26 个常用动作 + 5 套训练计划模板

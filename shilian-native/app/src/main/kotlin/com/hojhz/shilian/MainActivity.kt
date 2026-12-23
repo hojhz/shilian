@@ -1,5 +1,6 @@
 package com.hojhz.shilian
 
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
@@ -29,6 +30,16 @@ import com.hojhz.shilian.ui.train.TrainFragment
  * 单 Activity 壳：底部 4 tab + 自建 Nav 返回栈。
  */
 class MainActivity : AppCompatActivity() {
+
+    /**
+     * 系统字号拉到 200% 时 SP 文本会整体翻倍，固定高度的列表行会挤/裁。
+     * 在 base context 上把 fontScale 夹在安全范围（最大 1.3 倍），保留适度字号放大。
+     */
+    override fun attachBaseContext(newBase: Context) {
+        val cfg = Configuration(newBase.resources.configuration)
+        cfg.fontScale = cfg.fontScale.coerceIn(0.85f, 1.3f)
+        super.attachBaseContext(newBase.createConfigurationContext(cfg))
+    }
 
     private lateinit var binding: ActivityMainBinding
 

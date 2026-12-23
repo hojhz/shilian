@@ -1,13 +1,8 @@
 package com.hojhz.shilian.ui.meal
 
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Bundle
-import android.provider.MediaStore
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -19,10 +14,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import com.hojhz.shilian.R
 import com.hojhz.shilian.core.Nav
+import com.hojhz.shilian.core.SlPhoto
 import com.hojhz.shilian.data.SlData
 import com.hojhz.shilian.data.SlFood
 import com.hojhz.shilian.ui.common.SlToast
@@ -30,8 +25,6 @@ import com.hojhz.shilian.ui.common.SlUi
 import com.hojhz.shilian.ui.common.SlUi.dp
 import com.hojhz.shilian.ui.common.SlUi.lp
 import com.hojhz.shilian.ui.common.SlUi.tv
-import java.io.File
-import java.io.FileOutputStream
 
 /**
  * 记录一餐（tag: meal_add）—— 确认台。
@@ -52,10 +45,6 @@ class MealAddFragment : Fragment() {
 
     private var content: LinearLayout? = null
     private var grpRow: LinearLayout? = null
-
-    private val REQ_CAMERA = 4101
-    private val REQ_ALBUM = 4102
-    private var pendingCameraFile: File? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -461,7 +450,7 @@ class MealAddFragment : Fragment() {
             pic.visibility = View.GONE
             return
         }
-        val file = photoFile(photoPath)
+        val file = SlPhoto.file(requireContext(), photoPath)
         if (!file.isFile) {
             // 文件不在了（换机/清理）：回退为占位
             photoPath = ""
@@ -483,84 +472,19 @@ class MealAddFragment : Fragment() {
         }
     }
 
-    private fun photoDir(): File {
-        val d = File(requireContext().filesDir, "photos")
-        if (!d.exists()) d.mkdirs()
-        return d
-    }
-
-    private fun photoFile(name: String): File = File(photoDir(), name)
-
     private fun takePhoto() {
-        try {
-            val f = File(photoDir(), "m${System.currentTimeMillis()}.jpg")
-            pendingCameraFile = f
-            val uri: Uri = FileProvider.getUriForFile(requireContext(), requireContext().packageName + ".fileprovider", f)
-            val i = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-            i.putExtra(MediaStore.EXTRA_OUTPUT, uri)
-            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            startActivityForResult(i, REQ_CAMERA)
-        } catch (e: Exception) {
-            context?.let { SlToast.show(it, "没有可用的相机") }
+        SlPhoto.shot(requireActivity()) { name ->
+            view?.post {
+                if (name != null) setPhoto(name) else context?.let { SlToast.show(it, "没拍到照片") }
+            }
         }
     }
 
     private fun pickAlbum() {
-        try {
-            val i = Intent(Intent.ACTION_GET_CONTENT)
-            i.type = "image/*"
-            i.addCategory(Intent.CATEGORY_OPENABLE)
-            startActivityForResult(Intent.createChooser(i, "选择餐照"), REQ_ALBUM)
-        } catch (e: Exception) {
-            context?.let { SlToast.show(it, "打不开相册") }
-        }
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode != Activity.RESULT_OK) return
-        try {
-            when (requestCode) {
-                REQ_CAMERA -> {
-                    val f = pendingCameraFile ?: return
-                    pendingCameraFile = null
-                    if (!f.isFile) return
-                    val out = File(photoDir(), "m${System.currentTimeMillis()}.jpg")
-                    compressTo(f, out)
-                    f.delete()
-                    setPhoto(out.name)
-                }
-                REQ_ALBUM -> {
-                    val uri = data?.data ?: return
-                    val out = File(photoDir(), "p${System.currentTimeMillis()}.jpg")
-                    val src = requireContext().contentResolver.openInputStream(uri)
-                    if (src != null) {
-                        val bmp = BitmapFactory.decodeStream(src)
-                        src.close()
-                        if (bmp != null) saveJpeg(bmp, out)
-                    }
-                    if (out.isFile) setPhoto(out.name)
-                }
+        SlPhoto.album(requireActivity()) { name ->
+            view?.post {
+                if (name != null) setPhoto(name) else context?.let { SlToast.show(it, "没选到照片") }
             }
-        } catch (e: Exception) {
-            context?.let { SlToast.show(it, "照片处理失败") }
-        }
-    }
-
-    private fun compressTo(src: File, out: File) {
-        val bmp = BitmapFactory.decodeFile(src.absolutePath) ?: return
-        saveJpeg(bmp, out)
-    }
-
-    private fun saveJpeg(bmp: Bitmap, out: File) {
-        val maxEdge = 1280
-        val w = bmp.width.coerceAtLeast(1)
-        val h = bmp.height.coerceAtLeast(1)
-        val s = Math.min(1f, maxEdge.toFloat() / Math.max(w, h))
-        val scaled = if (s < 1f) Bitmap.createScaledBitmap(bmp, Math.max(1, (w * s).toInt()), Math.max(1, (h * s).toInt()), true) else bmp
-        FileOutputStream(out).use { fos ->
-            scaled.compress(Bitmap.CompressFormat.JPEG, 82, fos)
         }
     }
 
@@ -569,7 +493,7 @@ class MealAddFragment : Fragment() {
         photoPath = name
         basket = basket.copy(photo = name)
         saveBasket()
-        if (old.isNotEmpty() && old != name) photoFile(old).delete()
+        if (old.isNotEmpty() && old != name) SlPhoto.file(requireContext(), old).delete()
         view?.let { paintPhoto(it) }
     }
 
@@ -578,7 +502,7 @@ class MealAddFragment : Fragment() {
         photoPath = ""
         basket = basket.copy(photo = "")
         saveBasket()
-        if (old.isNotEmpty()) photoFile(old).delete()
+        if (old.isNotEmpty()) SlPhoto.file(requireContext(), old).delete()
         view?.let { paintPhoto(it) }
         context?.let { SlToast.show(it, "照片已删除") }
     }

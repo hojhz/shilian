@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -51,7 +52,7 @@ open class TrainPlanFragment : Fragment() {
         binding.segNext.setOnClickListener { setOffset(1) }
         binding.planRow.setOnClickListener { openTemplate() }
         binding.btnSwapPlan.setOnClickListener { openTemplate() }
-        binding.btnEditPlan.setOnClickListener { openTemplate() }
+        binding.btnEditPlan.setOnClickListener { showEditPlan() }
         binding.btnHistory.setOnClickListener { showHistory() }
         binding.btnEditDay.setOnClickListener {
             val d = showDay ?: return@setOnClickListener
@@ -71,6 +72,260 @@ open class TrainPlanFragment : Fragment() {
 
     private fun openTemplate() {
         Nav.go(Nav.Entry("train_template") { TrainTemplateFragment() })
+    }
+
+    // ===================== 编辑计划 =====================
+
+    /** 「编辑计划」：改计划名，增 / 删 / 改训练日；改完立即 render() 刷新本页。 */
+    private fun showEditPlan() {
+        val ctx = context ?: return
+        val page = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(4), dp(20), dp(4))
+        }
+
+        page.addView(TextView(ctx).apply {
+            text = "计划名称"
+            textSize = 13f
+            setTextColor(colorOf(R.color.muted))
+            includeFontPadding = false
+        })
+
+        val nmInput = EditText(ctx).apply {
+            setText(SlPlan.load().nm)
+            setSelection(text.length)
+            hint = "计划名称"
+            setSingleLine(true)
+            textSize = 15f
+            setTextColor(colorOf(R.color.text))
+            setHintTextColor(colorOf(R.color.muted))
+            setPadding(0, dp(4), 0, dp(4))
+        }
+        page.addView(
+            nmInput,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT),
+        )
+
+        page.addView(TextView(ctx).apply {
+            text = "训练日"
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(colorOf(R.color.text))
+            setPadding(0, dp(14), 0, dp(4))
+        })
+
+        val dayBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val dayScroll = ScrollView(ctx).apply {
+            addView(dayBox)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(220),
+            )
+        }
+        page.addView(dayScroll)
+
+        var dialog: AlertDialog? = null
+
+        fun paintDays() {
+            dayBox.removeAllViews()
+            val p = SlPlan.load()
+            if (p.days.isEmpty()) {
+                dayBox.addView(TextView(ctx).apply {
+                    text = "还没有训练日，点「＋ 添加训练日」排一天。"
+                    textSize = 13f
+                    setTextColor(colorOf(R.color.muted))
+                    setPadding(dp(4), dp(12), dp(4), dp(12))
+                })
+                return
+            }
+            p.days.forEachIndexed { i, d ->
+                val row = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(8), 0, dp(8))
+                    isClickable = true
+                    setOnClickListener {
+                        dialog?.dismiss()
+                        Nav.go(Nav.Entry("train_day") { TrainDayFragment.newInstance(d.id) })
+                    }
+                }
+                val info = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+                info.addView(TextView(ctx).apply {
+                    text = "${i + 1}. ${d.nm}"
+                    textSize = 14f
+                    setTextColor(colorOf(R.color.text))
+                })
+                info.addView(TextView(ctx).apply {
+                    text = "${if (d.wd in 0..6) SlPlan.WD[d.wd] else "未选星期"} · ${d.ex.size} 个动作"
+                    textSize = 12f
+                    setTextColor(colorOf(R.color.muted))
+                    setPadding(0, dp(2), 0, 0)
+                })
+                row.addView(info, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+                row.addView(TextView(ctx).apply {
+                    text = "改名"
+                    textSize = 13f
+                    setTextColor(colorOf(R.color.accent))
+                    setPadding(dp(10), dp(10), dp(10), dp(10))
+                    setOnClickListener { showRenameDayDialog(d.id) { paintDays() } }
+                })
+                row.addView(TextView(ctx).apply {
+                    text = "删除"
+                    textSize = 13f
+                    setTextColor(colorOf(R.color.danger_ink))
+                    setPadding(dp(10), dp(10), dp(10), dp(10))
+                    setOnClickListener { confirmDeleteDay(d.id) { paintDays() } }
+                })
+
+                dayBox.addView(
+                    row,
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT),
+                )
+            }
+        }
+
+        page.addView(TextView(ctx).apply {
+            text = "＋ 添加训练日"
+            textSize = 14f
+            setTextColor(colorOf(R.color.accent))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(10), 0, dp(10))
+            isClickable = true
+            setOnClickListener { showAddDayDialog { paintDays() } }
+        })
+        page.addView(TextView(ctx).apply {
+            text = "点某个训练日进入它的动作清单，继续加动作。"
+            textSize = 11f
+            setTextColor(colorOf(R.color.muted))
+            setPadding(0, 0, 0, dp(4))
+        })
+
+        val dlg = AlertDialog.Builder(ctx)
+            .setTitle("编辑计划")
+            .setView(page)
+            .setNegativeButton("关闭", null)
+            .setPositiveButton("保存") { _, _ ->
+                val p = SlPlan.load()
+                val nm = nmInput.text.toString().trim()
+                if (nm.isNotEmpty()) p.nm = nm
+                SlPlan.save(p)
+                render()
+                toast("已保存")
+            }
+            .create()
+        dialog = dlg
+        dlg.show()
+        paintDays()
+    }
+
+    /** 添加训练日：从没占用的星期里选一天，再填训练日名（默认「训练日 N」）。 */
+    private fun showAddDayDialog(onDone: () -> Unit) {
+        val ctx = context ?: return
+        val plan = SlPlan.load()
+        val rest = SlPlan.restDays(plan)
+        if (rest.isEmpty()) {
+            toast("一周七天都排满了，先删一个训练日")
+            return
+        }
+
+        val nameInput = EditText(ctx).apply {
+            setText("训练日 ${plan.days.size + 1}")
+            setSelection(text.length)
+            hint = "训练日名"
+            setSingleLine(true)
+            textSize = 15f
+            setTextColor(colorOf(R.color.text))
+            setHintTextColor(colorOf(R.color.muted))
+        }
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(4), dp(20), dp(4))
+            addView(TextView(ctx).apply {
+                text = "训练日名"
+                textSize = 13f
+                setTextColor(colorOf(R.color.muted))
+            })
+            addView(nameInput)
+        }
+
+        var sel = 0
+        AlertDialog.Builder(ctx)
+            .setTitle("添加训练日")
+            .setView(box)
+            .setSingleChoiceItems(rest.map { SlPlan.WD[it] }.toTypedArray(), sel) { _, which -> sel = which }
+            .setNegativeButton("取消", null)
+            .setPositiveButton("添加") { _, _ ->
+                val p = SlPlan.load()
+                val nm = nameInput.text.toString().trim().ifEmpty { "训练日 ${p.days.size + 1}" }
+                p.days.add(SlPlan.Day(id = SlPlan.uid(), nm = nm, wd = rest[sel], ex = mutableListOf()))
+                SlPlan.save(p)
+                render()
+                onDone()
+                toast("已添加「$nm」")
+            }
+            .show()
+    }
+
+    /** 训练日改名（可选入口）。 */
+    private fun showRenameDayDialog(dayId: String, onDone: () -> Unit) {
+        val ctx = context ?: return
+        val d = SlPlan.load().days.firstOrNull { it.id == dayId } ?: return
+        val input = EditText(ctx).apply {
+            setText(d.nm)
+            setSelection(text.length)
+            hint = "训练日名"
+            setSingleLine(true)
+            textSize = 15f
+            setTextColor(colorOf(R.color.text))
+            setHintTextColor(colorOf(R.color.muted))
+        }
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(4), dp(20), dp(4))
+            addView(input)
+        }
+        AlertDialog.Builder(ctx)
+            .setTitle("训练日改名")
+            .setView(box)
+            .setNegativeButton("取消", null)
+            .setPositiveButton("保存") { _, _ ->
+                val nm = input.text.toString().trim()
+                if (nm.isEmpty()) {
+                    toast("名字不能为空")
+                    return@setPositiveButton
+                }
+                val p = SlPlan.load()
+                val day = p.days.firstOrNull { it.id == dayId } ?: return@setPositiveButton
+                day.nm = nm
+                SlPlan.save(p)
+                render()
+                onDone()
+            }
+            .show()
+    }
+
+    /** 删除训练日：先确认，确认后保存并刷新。 */
+    private fun confirmDeleteDay(dayId: String, onDone: () -> Unit) {
+        val ctx = context ?: return
+        val d = SlPlan.load().days.firstOrNull { it.id == dayId } ?: return
+        AlertDialog.Builder(ctx)
+            .setTitle("删除训练日？")
+            .setMessage("「${d.nm}」这一天的动作安排会一起删掉。")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("删除") { _, _ ->
+                val p = SlPlan.load()
+                if (p.days.size <= 1) {
+                    toast("至少要留一个训练日")
+                    return@setPositiveButton
+                }
+                p.days.removeAll { it.id == dayId }
+                SlPlan.save(p)
+                render()
+                onDone()
+                toast("已删除「${d.nm}」")
+            }
+            .show()
     }
 
     private fun setOffset(d: Int) {

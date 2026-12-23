@@ -465,10 +465,14 @@ class DataFragment : Fragment() {
             emptyHint = "近 14 天还没练",
         )
 
+        // 「本周计划 / 还差」按自然周统计（周日起还是周一起，看 p.week），不能用滚动 7 天的 w7。
+        val wd = DmData.weekdayMon0(today)
+        val weekOffset = if (p.week == "sun") (wd + 1) % 7 else wd
+        val weekStat = DmData.trainStat(DmData.addDays(today, -weekOffset), sessions)
         val targetN = DmData.planDayCount()
-        val hit = min(targetN, w7.n)
+        val hit = min(targetN, weekStat.n)
         b.tvGoalLeft.text = "本周计划 $targetN 练"
-        b.tvGoalRight.text = if (w7.n >= targetN) "达标了" else "还差 ${targetN - w7.n} 次"
+        b.tvGoalRight.text = if (weekStat.n >= targetN) "达标了" else "还差 ${targetN - weekStat.n} 次"
         b.pbGoal.progress = if (targetN > 0) hit * 100 / targetN else 0
         b.tvGoalNoteLeft.text = "近 7 天 ${w7.n} 次 · ${w7.sets} 组"
         b.tvGoalNoteRight.text = if (w7.minutes > 0) "约 ${w7.minutes} 分钟" else "还没计时"
