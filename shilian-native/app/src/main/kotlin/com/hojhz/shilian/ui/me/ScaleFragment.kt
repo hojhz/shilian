@@ -251,16 +251,16 @@ class ScaleFragment : Fragment() {
 
     private fun onLiveWeight(kg: Double) {
         if (_binding == null) return
-        binding.tvLive.text = "实时体重 ${fmt1(kg)} kg"
+        binding.tvLive.text = "实时体重 ${fmt2(kg)} kg"
     }
 
     private fun onFinalWeight(kg: Double) {
         if (_binding == null) return
         connecting = false
         connected = false
-        binding.tvSaved.text = "已保存 ${fmt1(kg)} kg"
-        setState("已保存 ${fmt1(kg)} kg", "已写入今天的体重记录（同一天再称会覆盖）。", R.color.success)
-        DmUi.toast(requireContext(), "已保存 ${fmt1(kg)} kg")
+        binding.tvSaved.text = "已保存 ${fmt2(kg)} kg"
+        setState("已保存 ${fmt2(kg)} kg", "已写入今天的体重记录（同一天再称会覆盖）。", R.color.success)
+        DmUi.toast(requireContext(), "已保存 ${fmt2(kg)} kg")
     }
 
     private fun onConnectError(msg: String) {
@@ -278,7 +278,7 @@ class ScaleFragment : Fragment() {
         b.viewDot.backgroundTintList = ColorStateList.valueOf(DmUi.col(requireContext(), dotColorRes))
     }
 
-    private fun fmt1(v: Double): String = String.format(Locale.US, "%.1f", v)
+    private fun fmt2(v: Double): String = String.format(Locale.US, "%.2f", v)
 
     companion object {
         private const val REQ_PERMISSIONS = 5301

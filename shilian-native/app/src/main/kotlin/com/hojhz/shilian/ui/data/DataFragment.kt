@@ -11,6 +11,7 @@ import com.hojhz.shilian.data.SlData
 import com.hojhz.shilian.databinding.FragmentDataBinding
 import com.hojhz.shilian.ui.meal.MealLogFragment
 import com.hojhz.shilian.ui.train.TrainPlanFragment
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
@@ -154,6 +155,7 @@ class DataFragment : Fragment() {
             hint = "记两次体重就能看趋势了",
             fillArea = false,
             showDots = true,
+            format = { String.format(Locale.US, "%.2f", it) },
         )
 
         // 目标进度

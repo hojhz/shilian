@@ -80,6 +80,7 @@ object DmData {
     fun nf(n: Number): String = SlData.nf(n)
 
     fun fmt1(v: Double): String = String.format(Locale.US, "%.1f", v)
+    fun fmt2(v: Double): String = String.format(Locale.US, "%.2f", v)
 
     fun hhmm(ts: Long): String = SimpleDateFormat("HH:mm", Locale.US).format(Date(ts))
 
@@ -124,9 +125,9 @@ object DmData {
     }
 
     fun w(kg: Double, p: Pref = pref()): String = when (p.weight) {
-        "lb" -> fmt1(kg * 2.20462)
-        "jin" -> fmt1(kg * 2.0)
-        else -> fmt1(kg)
+        "lb" -> fmt2(kg * 2.20462)
+        "jin" -> fmt2(kg * 2.0)
+        else -> fmt2(kg)
     }
 
     fun wf(kg: Double, p: Pref = pref()): String = w(kg, p) + " " + wu(p)

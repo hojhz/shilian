@@ -24,6 +24,11 @@ class AboutFragment : Fragment() {
 
     private val changes = listOf(
         Change(
+            "0.6.7", "2026-12-29", listOf(
+                "所有显示体重的地方统一改成小数点后两位",
+            )
+        ),
+        Change(
             "0.6.6", "2026-12-29", listOf(
                 "新增蓝牙体重秤：我的 → 蓝牙体重秤，搜索薄荷健康 B1（AFU-BH-TZ-B1）并连接",
                 "上秤后自动读取实时体重，称完写入今天的体重记录",

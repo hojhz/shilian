@@ -61,7 +61,7 @@ object SlScale {
         val at = if (l.at > 0) {
             SimpleDateFormat("M 月 d 日 HH:mm", Locale.CHINA).format(Date(l.at))
         } else ""
-        return "上次 ${String.format(Locale.US, "%.1f", l.kg)} kg" +
+        return "上次 ${String.format(Locale.US, "%.2f", l.kg)} kg" +
             if (at.isNotEmpty()) " · $at" else ""
     }
 }

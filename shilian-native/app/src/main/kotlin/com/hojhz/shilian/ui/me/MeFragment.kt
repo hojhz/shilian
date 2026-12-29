@@ -173,7 +173,7 @@ class MeFragment : Fragment() {
                         else -> diffKg
                     }
                     b.tvWeightDelta.text = "比起始 " + (if (diff < 0) "−" else "+") +
-                        DmData.fmt1(abs(diff)) + " " + DmData.wu(p)
+                    DmData.fmt2(abs(diff)) + " " + DmData.wu(p)
                     b.tvWeightDelta.setTextColor(
                         DmUi.col(ctx, if (diff < 0) R.color.success_ink else R.color.warning)
                     )
