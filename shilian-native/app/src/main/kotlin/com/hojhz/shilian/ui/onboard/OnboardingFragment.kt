@@ -184,7 +184,7 @@ class OnboardingFragment : Fragment() {
         val note = if (effWeekly() == 0.0) {
             "目标体重不低于当前体重，按维持体重算。"
         } else {
-            "目标 ${String.format(java.util.Locale.US, "%.2f", target)} kg，每周减 ${weekly} kg，比维持少约 ${(weekly * 7700 / 7).toInt()} kcal/天。"
+            "目标 ${String.format(java.util.Locale.US, "%.2f", target)} kg，每周减 ${String.format(java.util.Locale.US, "%.2f", weekly)} kg，比维持少约 ${(weekly * 7700 / 7).toInt()} kcal/天。"
         }
         box.addView(SlUi.tv(ctx, note, 12f, SlUi.col(ctx, R.color.muted))
             .also { it.setPadding(0, dp(ctx, 8), 0, 0) })
@@ -232,7 +232,7 @@ class OnboardingFragment : Fragment() {
     private fun paintWeekly() {
         val ctx = context ?: return
         val row = weeklyRow ?: return
-        segRow(ctx, row, weeklyOptions.map { "$it kg" }, weeklyOptions.indexOf(weekly)) { idx ->
+        segRow(ctx, row, weeklyOptions.map { String.format(java.util.Locale.US, "%.2f", it) + " kg" }, weeklyOptions.indexOf(weekly)) { idx ->
             weekly = weeklyOptions[idx]
             paintWeekly()
             paint()
