@@ -24,6 +24,12 @@ class AboutFragment : Fragment() {
 
     private val changes = listOf(
         Change(
+            "0.6.6", "2026-12-29", listOf(
+                "新增蓝牙体重秤：我的 → 蓝牙体重秤，搜索薄荷健康 B1（AFU-BH-TZ-B1）并连接",
+                "上秤后自动读取实时体重，称完写入今天的体重记录",
+            )
+        ),
+        Change(
             "0.6.5", "2026-12-29", listOf(
                 "新增动态 TDEE：按最近 28 天的饮食和体重记录估算每天真实消耗",
                 "「我的」和「目标设置」都能进动态 TDEE，看估算明细、一键采用建议摄入",

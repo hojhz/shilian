@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.hojhz.shilian.R
 import com.hojhz.shilian.core.Nav
+import com.hojhz.shilian.core.SlScale
 import com.hojhz.shilian.core.SlTdee
 import com.hojhz.shilian.databinding.FragmentMeBinding
 import com.hojhz.shilian.ui.data.DmData
@@ -101,6 +102,11 @@ class MeFragment : Fragment() {
         settingRefs.add(
             DmUi.addRow(binding.rowsSettings, DmUi.RowSpec(title = "动态 TDEE", sub = " ", chevron = true)) {
                 Nav.go(Nav.Entry("tdee") { TdeeFragment() })
+            }
+        )
+        settingRefs.add(
+            DmUi.addRow(binding.rowsSettings, DmUi.RowSpec(title = "蓝牙体重秤", sub = " ", chevron = true)) {
+                Nav.go(Nav.Entry("scale") { ScaleFragment() })
             }
         )
 
@@ -215,6 +221,9 @@ class MeFragment : Fragment() {
         }
         if (settingRefs.size >= 7) {
             settingRefs[6].sub?.text = SlTdee.stateSummary()
+        }
+        if (settingRefs.size >= 8) {
+            settingRefs[7].sub?.text = SlScale.summary()
         }
 
         b.tvVer.text = "食练 ${DmData.appVersion(ctx)} · 本地版"

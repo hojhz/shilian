@@ -17,8 +17,8 @@ ext {
     minSdkVersion = 26
     compileSdkVersion = 35
     targetSdkVersion = 35
-    appVersionCode = 34
-    appVersionName = '0.6.5'
+    appVersionCode = 35
+    appVersionName = '0.6.6'
 }
 
 allprojects {
