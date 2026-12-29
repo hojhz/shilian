@@ -129,6 +129,7 @@ class GoalEditFragment : Fragment() {
         })
 
         binding.btnSave.setOnClickListener { save() }
+        binding.tvTdeeEntry.setOnClickListener { Nav.go(Nav.Entry("tdee") { TdeeFragment() }) }
         paint()
     }
 

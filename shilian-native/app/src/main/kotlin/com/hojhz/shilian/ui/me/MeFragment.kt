@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.hojhz.shilian.R
 import com.hojhz.shilian.core.Nav
+import com.hojhz.shilian.core.SlTdee
 import com.hojhz.shilian.databinding.FragmentMeBinding
 import com.hojhz.shilian.ui.data.DmData
 import com.hojhz.shilian.ui.data.DmUi
@@ -95,6 +96,11 @@ class MeFragment : Fragment() {
         settingRefs.add(
             DmUi.addRow(binding.rowsSettings, DmUi.RowSpec(title = "关于食练", sub = " ", chevron = true)) {
                 Nav.go(Nav.Entry("about") { AboutFragment() })
+            }
+        )
+        settingRefs.add(
+            DmUi.addRow(binding.rowsSettings, DmUi.RowSpec(title = "动态 TDEE", sub = " ", chevron = true)) {
+                Nav.go(Nav.Entry("tdee") { TdeeFragment() })
             }
         )
 
@@ -206,6 +212,9 @@ class MeFragment : Fragment() {
             settingRefs[3].sub?.text = DmData.prefSummary(p)
             settingRefs[4].sub?.text = "CSV · JSON 备份 · ${DmData.allMeals().size} 天记录"
             settingRefs[5].sub?.text = "版本 ${DmData.appVersion(ctx)} · 本地存储"
+        }
+        if (settingRefs.size >= 7) {
+            settingRefs[6].sub?.text = SlTdee.stateSummary()
         }
 
         b.tvVer.text = "食练 ${DmData.appVersion(ctx)} · 本地版"

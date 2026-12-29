@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <include
+        android:id="@+id/topbar"
+        layout="@layout/view_topbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/page_pad"
+            android:paddingEnd="@dimen/page_pad"
+            android:paddingBottom="28dp">
+
+            <TextView
+                android:id="@+id/tv_desc"
+                style="@style/Text.Sm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingMultiplier="1.6"
+                android:text="用你自己的体重和饮食记录，估算每天真实消耗" />
+
+            <LinearLayout
+                android:id="@+id/card_main"
+                style="@style/SlCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/Text.Sm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="估算每日消耗" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="bottom">
+
+                    <TextView
+                        android:id="@+id/tv_est"
+                        style="@style/Text.Num"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:text="—" />
+
+                    <TextView
+                        android:id="@+id/tv_est_unit"
+                        style="@style/Text.Sm"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginBottom="3dp"
+                        android:text="kcal/天" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_detail"
+                    style="@style/Text.Xs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.5"
+                    android:text="" />
+
+                <TextView
+                    android:id="@+id/tv_note"
+                    style="@style/Text.Xs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingMultiplier="1.4"
+                    android:text="" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@color/line" />
+
+                <TextView
+                    android:id="@+id/tv_suggest"
+                    style="@style/Text.Md"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:textStyle="bold"
+                    android:text="建议每日摄入 — kcal" />
+
+                <TextView
+                    android:id="@+id/tv_suggest_sub"
+                    style="@style/Text.Xs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingMultiplier="1.4"
+                    android:text="采用后会按当前目标体重算三大营养素，并更新目标里的每日热量" />
+
+                <TextView
+                    android:id="@+id/btn_apply"
+                    style="@style/SlButton.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="14dp"
+                    android:text="采用这个建议"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/card_insufficient"
+                style="@style/SlCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Text.Md"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textStyle="bold"
+                    android:text="数据还不够" />
+
+                <TextView
+                    android:id="@+id/tv_progress_intake"
+                    style="@style/Text.Sm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="已记录 0 天 / 至少还需 14 天" />
+
+                <TextView
+                    android:id="@+id/tv_progress_weight"
+                    style="@style/Text.Sm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="称重 0 次 / 至少需要 4 次" />
+
+                <TextView
+                    android:id="@+id/tv_insufficient_note"
+                    style="@style/Text.Xs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.5"
+                    android:text="" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/SlCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:padding="16dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Text.Md"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="每周自动更新" />
+
+                    <TextView
+                        android:id="@+id/tv_auto_sub"
+                        style="@style/Text.Xs"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:lineSpacingMultiplier="1.4"
+                        android:text="开启后每周首次打开 App 自动更新每日预算" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/sw_auto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btn_recalc"
+                style="@style/SlButton.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:text="重新估算"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                style="@style/Text.Sm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:textStyle="bold"
+                android:text="动态 TDEE 怎么算的" />
+
+            <TextView
+                android:id="@+id/tv_howto"
+                style="@style/Text.Xs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingMultiplier="1.6"
+                android:text="取最近 28 天有饮食记录的天数算平均摄入；体重先按天做 EWMA 平滑（α=0.2），再拟合趋势线算出每周变化。每天真实消耗 ≈ 平均摄入 − 体重趋势 × 7700。至少需要 14 天饮食记录和 4 次称重，且最近 7 天内称过。" />
+
+            <TextView
+                android:id="@+id/tv_boundary"
+                style="@style/Text.Xs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingMultiplier="1.6"
+                android:text="这是按你自己的记录估的，记录越全越准，不是医学结论" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

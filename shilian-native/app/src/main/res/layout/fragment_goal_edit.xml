@@ -422,6 +422,17 @@
                     android:layout_marginTop="10dp"
                     android:lineSpacingMultiplier="1.5"
                     android:text="" />
+
+                <TextView
+                    android:id="@+id/tv_tdee_entry"
+                    style="@style/Text.Sm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/accent"
+                    android:text="动态 TDEE ›"
+                    android:clickable="true"
+                    android:focusable="true" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

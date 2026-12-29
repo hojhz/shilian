@@ -19,6 +19,7 @@ class App : Application() {
         // 旧版 Capacitor 数据迁移 → 加载食物库 → 一次性旧数据清理
         SlMigrator.migrate(this)
         SlData.init(this)
+        try { com.hojhz.shilian.core.SlTdee.autoApplyIfDue() } catch (_: Throwable) {}
         // 本地提醒：建通知渠道；距上次排程超过 6 小时则后台重排一次
         SlNotify.init(this)
     }
